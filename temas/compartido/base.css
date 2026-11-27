@@ -1,0 +1,168 @@
+/* ============================================================
+   BASE COMPARTIDA · reset, accesibilidad y componentes comunes
+   Layout solo con flexbox. Colores solo con variables --color-*.
+   ============================================================ */
+*, *::before, *::after { box-sizing: border-box; }
+
+html { font-size: 100%; scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+:root[data-texto="grande"] { font-size: 112.5%; }
+:root[data-texto="muy-grande"] { font-size: 125%; }
+:root[data-modo="contraste"] { font-size: 112.5%; }
+:root[data-modo="contraste"][data-texto="grande"] { font-size: 125%; }
+:root[data-modo="contraste"][data-texto="muy-grande"] { font-size: 137.5%; }
+
+body {
+  margin: 0;
+  background: var(--color-fondo);
+  color: var(--color-texto);
+  font-family: var(--fuente-texto);
+  font-size: 1.0625rem;
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+}
+img, svg, video, iframe { max-width: 100%; display: block; }
+img { height: auto; }
+h1, h2, h3, h4 { color: var(--color-titulo); line-height: 1.12; margin: 0; font-weight: 400; }
+p { margin: 0; }
+a { color: var(--color-enlace); text-underline-offset: 3px; }
+button { font: inherit; cursor: pointer; }
+ul, ol { margin: 0; padding: 0; }
+
+/* Accesibilidad ------------------------------------------------ */
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+.saltar {
+  position: absolute; left: 1rem; top: -4rem; z-index: 200;
+  background: var(--color-cta-fondo); color: var(--color-cta-texto);
+  padding: .75rem 1.25rem; border-radius: .5rem; font-weight: 800; text-decoration: none;
+}
+.saltar:focus { top: 1rem; }
+:focus-visible {
+  outline: var(--foco-ancho) solid var(--color-foco);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+:root[data-modo="contraste"] a { text-decoration: underline; text-decoration-thickness: 2px; }
+:root[data-modo="contraste"] *,
+:root[data-modo="contraste"] *::before,
+:root[data-modo="contraste"] *::after {
+  animation: none !important; transition: none !important;
+  text-shadow: none !important; box-shadow: none !important; background-image: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}
+
+/* Contenedor ---------------------------------------------------- */
+.contenedor { width: 100%; max-width: 1180px; margin: 0 auto; padding: 0 1rem; }
+@media (min-width: 720px) { .contenedor { padding: 0 1.5rem; } }
+
+/* Botones ------------------------------------------------------- */
+.boton {
+  display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
+  min-height: 3rem; padding: .75rem 1.4rem; border-radius: 999px;
+  font-family: var(--fuente-texto); font-weight: 800; font-size: 1.05rem;
+  text-decoration: none; border: var(--borde-ancho) solid transparent;
+  transition: transform .15s ease, background-color .15s ease;
+}
+.boton svg { width: 1.25em; height: 1.25em; flex: 0 0 auto; }
+.boton--cta { background: var(--color-cta-fondo); color: var(--color-cta-texto); }
+.boton--cta:hover { background: var(--color-cta-fondo-hover); transform: translateY(-1px); }
+.boton--secundario { background: transparent; color: var(--color-texto); border-color: var(--color-borde); }
+.boton--secundario:hover { background: var(--color-superficie-alta); }
+:root[data-modo="contraste"] .boton { border: 2px solid var(--color-borde); }
+
+/* Íconos -------------------------------------------------------- */
+.icono { width: 1.5rem; height: 1.5rem; flex: 0 0 auto; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+/* Logo según modo ----------------------------------------------- */
+.logo { display: block; height: auto; }
+:root[data-modo="claro"] .logo--sobre-oscuro { display: none; }
+:root:not([data-modo="claro"]) .logo--sobre-claro { display: none; }
+
+/* Controles de visualización e idioma ---------------------------- */
+.controles { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+.grupo-control {
+  display: flex; align-items: center; gap: 2px; padding: 3px;
+  background: var(--color-superficie); border: var(--borde-ancho) solid var(--color-borde-suave); border-radius: 999px;
+}
+.grupo-control button {
+  display: flex; align-items: center; justify-content: center; gap: .3rem;
+  min-height: 2.25rem; min-width: 2.25rem; padding: 0 .7rem; border-radius: 999px;
+  background: transparent; color: var(--color-texto); border: 0; font-size: .875rem; font-weight: 700;
+}
+.grupo-control button[aria-pressed="true"] { background: var(--color-cta-fondo); color: var(--color-cta-texto); }
+.grupo-control .icono { width: 1.1rem; height: 1.1rem; }
+
+/* Placeholders (datos pendientes) ------------------------------- */
+.pendiente {
+  display: inline-flex; align-items: center; gap: .35rem;
+  border: 2px dashed var(--color-pendiente); color: var(--color-pendiente);
+  border-radius: .4rem; padding: 0 .45rem; font-weight: 800; font-size: .92em; line-height: 1.6;
+}
+.pendiente::before { content: "⚑"; font-size: .9em; }
+.foto-pendiente { position: relative; }
+.foto-pendiente::after {
+  content: "Foto provisional"; position: absolute; left: .5rem; bottom: .5rem;
+  background: var(--marca-verde-profundo); color: var(--marca-marfil);
+  font-size: .72rem; font-weight: 800; letter-spacing: .04em; padding: .2rem .5rem; border-radius: .3rem;
+}
+
+/* Banda de maqueta ---------------------------------------------- */
+.banda-maqueta {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .4rem 1rem;
+  background: var(--color-superficie-alta); color: var(--color-texto);
+  font-size: .85rem; padding: .5rem 1rem; text-align: center;
+  border-bottom: var(--borde-ancho) solid var(--color-borde-suave);
+}
+.banda-maqueta a { font-weight: 800; }
+.banda-maqueta button {
+  background: transparent; border: 2px dashed var(--color-pendiente); color: var(--color-pendiente);
+  border-radius: 999px; padding: .1rem .7rem; font-weight: 800; font-size: .82rem;
+}
+
+/* Panel de pendientes ------------------------------------------- */
+.panel-pendientes {
+  position: fixed; inset: 0; z-index: 300; display: flex; align-items: center; justify-content: center;
+  padding: 1rem; background: var(--color-velo-fuerte);
+}
+.panel-pendientes[hidden] { display: none; }
+.panel-pendientes__caja {
+  width: 100%; max-width: 560px; max-height: 85vh; overflow: auto;
+  background: var(--color-fondo); color: var(--color-texto);
+  border: var(--borde-ancho) solid var(--color-borde); border-radius: 1rem; padding: 1.5rem;
+}
+.panel-pendientes__caja h2 { font-family: var(--fuente-titulo); font-size: 1.5rem; margin-bottom: .5rem; }
+.panel-pendientes__caja ul { list-style: none; display: flex; flex-direction: column; gap: .5rem; margin: 1rem 0; }
+.panel-pendientes__caja li { display: flex; gap: .6rem; padding: .6rem .8rem; background: var(--color-superficie); border-radius: .5rem; }
+.panel-pendientes__caja li span:first-child { color: var(--color-pendiente); font-weight: 800; }
+
+/* Aviso emergente ----------------------------------------------- */
+.aviso {
+  position: fixed; left: 50%; bottom: 1.25rem; z-index: 250; transform: translateX(-50%);
+  max-width: calc(100% - 2rem); background: var(--color-texto); color: var(--color-fondo);
+  padding: .8rem 1.2rem; border-radius: .75rem; font-weight: 700; box-shadow: 0 10px 30px var(--color-sombra);
+}
+.aviso[hidden] { display: none; }
+
+/* Preguntas frecuentes (estructura base) ------------------------ */
+.faq details { border-bottom: var(--borde-ancho) solid var(--color-borde-suave); }
+.faq summary {
+  display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+  padding: 1.1rem 0; cursor: pointer; font-weight: 800; font-size: 1.1rem; list-style: none;
+}
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary::after { content: "+"; font-size: 1.5rem; color: var(--color-acento); flex: 0 0 auto; }
+.faq details[open] summary::after { content: "–"; }
+.faq details p { padding: 0 0 1.2rem; color: var(--color-texto-suave); max-width: 70ch; }
+
+/* Mapa ---------------------------------------------------------- */
+.mapa-embebido { width: 100%; height: 360px; border: 0; border-radius: 1rem; }
+
+/* Barra de utilidades (idioma, modo, tamaño de texto) ----------- */
+.barra-util { background: var(--color-superficie); border-bottom: var(--borde-ancho) solid var(--color-borde-suave); }
+.barra-util__fila { display: flex; justify-content: flex-end; padding-top: .35rem; padding-bottom: .35rem; }
+@media (max-width: 560px) { .barra-util__fila { justify-content: center; } }

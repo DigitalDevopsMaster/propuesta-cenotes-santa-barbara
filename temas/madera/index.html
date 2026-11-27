@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="es" data-modo="oscuro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Cenotes Santa Bárbara · Tema Madera (maqueta)</title>
+<meta name="description" content="Recorre Cenotes Santa Bárbara en Homún, Yucatán: cuatro cenotes, restaurante yucateco y tienda de artesanías.">
+<script>(function(){var r=document.documentElement;try{var q=new URLSearchParams(location.search).get("m");var m=q||localStorage.getItem("sb.modo"),t=localStorage.getItem("sb.texto");if(!m&&window.matchMedia("(prefers-contrast: more)").matches)m="contraste";r.dataset.modo=m||"oscuro";if(t)r.dataset.texto=t;}catch(e){}})();</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chewy&family=Lilita+One&family=Nunito+Sans:opsz,wght@6..12,400;6..12,700;6..12,800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../compartido/marca.css">
+<link rel="stylesheet" href="../compartido/semantico.css">
+<link rel="stylesheet" href="../compartido/base.css">
+<link rel="stylesheet" href="tema.css">
+</head>
+<body>
+<a class="saltar" href="#contenido">Saltar al contenido</a>
+
+<div class="banda-maqueta">
+  <span>Maqueta · <strong>Tema 2 de 3: Madera</strong></span>
+  <a href="../index.html">Ver los 3 temas</a>
+  <button type="button" data-accion="pendientes"><span data-conteo-pendientes>0</span> pendientes</button>
+</div>
+
+<div class="barra-util">
+  <div class="contenedor barra-util__fila">
+    <div class="controles">
+      <div class="grupo-control" role="group" aria-label="Idioma">
+        <button type="button" data-accion="idioma" data-valor="es" lang="es">ES</button>
+        <button type="button" data-accion="idioma" data-valor="en" lang="en">EN</button>
+      </div>
+      <div class="grupo-control" role="group" aria-label="Modo de visualización">
+        <button type="button" data-accion="modo" data-valor="oscuro" title="Modo oscuro"><svg class="icono" aria-hidden="true"><use href="#i-luna"/></svg><span class="sr-only">Modo oscuro</span></button>
+        <button type="button" data-accion="modo" data-valor="claro" title="Modo claro"><svg class="icono" aria-hidden="true"><use href="#i-sol"/></svg><span class="sr-only">Modo claro</span></button>
+        <button type="button" data-accion="modo" data-valor="contraste" title="Alto contraste"><svg class="icono" aria-hidden="true"><use href="#i-contraste"/></svg><span class="sr-only">Alto contraste</span></button>
+      </div>
+      <div class="grupo-control" role="group" aria-label="Tamaño del texto">
+        <button type="button" data-accion="texto" data-valor="normal" title="Texto normal">A</button>
+        <button type="button" data-accion="texto" data-valor="grande" title="Texto grande">A+</button>
+        <button type="button" data-accion="texto" data-valor="muy-grande" title="Texto muy grande">A++</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<header class="cabecera">
+  <div class="contenedor cabecera__fila">
+    <a href="#inicio" class="cabecera__logo" aria-label="Cenotes Santa Bárbara, inicio">
+      <img class="logo logo--sobre-oscuro" src="../assets/marca/logo-sobre-oscuro.svg" alt="" width="250" height="75">
+      <img class="logo logo--sobre-claro" src="../assets/marca/logo-sobre-claro.svg" alt="" width="250" height="75">
+    </a>
+    <nav class="nav" aria-label="Principal">
+      <ul>
+        <li><a href="#cenotes">Cenotes</a></li>
+        <li><a href="#mapa">Mapa</a></li>
+        <li><a href="#tarifas">Tarifas</a></li>
+        <li><a href="#restaurante">Restaurante</a></li>
+        <li><a href="#llegar">Cómo llegar</a></li>
+      </ul>
+    </nav>
+    <a class="boton boton--cta" href="#" data-reservar=""><svg class="icono" aria-hidden="true"><use href="#i-whatsapp"/></svg>Reservar</a>
+  </div>
+</header>
+
+<main id="contenido">
+
+  <!-- PORTADA EDITORIAL -->
+  <section class="portada" id="inicio" aria-labelledby="portada-titulo">
+    <div class="contenedor portada__fila">
+      <div class="portada__texto">
+        <p class="sello">Homún · Yucatán · México</p>
+        <h1 id="portada-titulo">Naturaleza que te conecta</h1>
+        <p class="portada__bajada">Cuatro cenotes unidos por senderos de selva, un restaurante de cocina yucateca y una tienda de artesanías. Recorre Santa Bárbara en bicicleta, en el Expreso o en combi, y descubre cada rincón a tu ritmo.</p>
+        <div class="portada__botones">
+          <a class="boton boton--cta" href="#" data-reservar="p1"><svg class="icono" aria-hidden="true"><use href="#i-whatsapp"/></svg>Reservar por WhatsApp</a>
+          <a class="boton boton--secundario" href="#mapa">Ver el mapa del recorrido</a>
+        </div>
+      </div>
+      <div class="portada__collage" aria-hidden="false">
+        <figure class="polaroid polaroid--a foto-pendiente"><img src="../assets/fotos/cenote-xooch.webp" alt="Visitante dentro del Cenote Xooch' con raíces colgantes" fetchpriority="high"></figure>
+        <figure class="polaroid polaroid--b foto-pendiente"><img src="../assets/fotos/Bicicleta.webp" alt="Visitante en bicicleta por el sendero de selva"></figure>
+        <figure class="polaroid polaroid--c foto-pendiente"><img src="../assets/fotos/Galeria-Restaurante-1.webp" alt="Dos visitantes comiendo en el restaurante"></figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- LETRERO DE BIENVENIDA -->
+  <section class="bienvenida" aria-label="Letrero de bienvenida">
+    <div class="contenedor">
+      <img class="bienvenida__letrero" src="../assets/marca/letrero-madera.webp" alt="Letrero de madera con el logotipo de Santa Bárbara, Cenotes y Restaurant" loading="lazy">
+      <ul class="postes" aria-label="Accesos rápidos">
+        <li><a href="#cenotes" class="poste">Cenotes <svg class="icono" aria-hidden="true"><use href="#i-flecha"/></svg></a></li>
+        <li><a href="#restaurante" class="poste poste--izq"><svg class="icono" aria-hidden="true"><use href="#i-flecha"/></svg> Restaurante</a></li>
+        <li><a href="#accesibilidad" class="poste">Elevador <svg class="icono" aria-hidden="true"><use href="#i-flecha"/></svg></a></li>
+        <li><a href="#tienda" class="poste poste--izq"><svg class="icono" aria-hidden="true"><use href="#i-flecha"/></svg> Tienda</a></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- CENOTES: carrusel de letreros -->
+  <section class="cenotes" id="cenotes" aria-labelledby="cenotes-titulo">
+    <div class="contenedor">
+      <header class="encabezado">
+        <span class="encabezado__num" aria-hidden="true">01</span>
+        <div>
+          <h2 id="cenotes-titulo">Los cuatro cenotes</h2>
+          <p>Desliza para conocer cada uno. Todos incluyen chaleco y guardavidas certificados.</p>
+        </div>
+      </header>
+    </div>
+    <ul class="carrusel" aria-label="Cenotes">
+      <li class="ficha">
+        <div class="ficha__tabla"><h3>Cascabel</h3><span>Cueva</span></div>
+        <div class="foto-pendiente"><img src="../assets/fotos/Galeria-Cenote-cascabel-en-cenotes-santa-barbara-1.webp" alt="Interior del Cenote Cascabel con agua azul iluminada" loading="lazy"></div>
+        <p>Una escalera de 3 metros te lleva a una bóveda de 26 × 24 metros con agua azul cristalina iluminada.</p>
+        <ul class="pictos"><li><svg class="icono" aria-hidden="true"><use href="#i-profundidad"/></svg>~18 m</li><li><svg class="icono" aria-hidden="true"><use href="#i-cueva"/></svg>Bóveda 26 × 24 m</li></ul>
+      </li>
+      <li class="ficha">
+        <div class="ficha__tabla"><h3>Chacsikín</h3><span>Semiabierto</span></div>
+        <div class="foto-pendiente"><img src="../assets/fotos/Galeria-Cenote-Chaksikin-en-cenotes-santa-barbara-2.webp" alt="Cenote Chacsikín con agua turquesa y estalactitas" loading="lazy"></div>
+        <p>Estalactitas en una bóveda de 10 metros y visibilidad de hasta 40 metros, perfecta para esnórquel.</p>
+        <ul class="pictos"><li><svg class="icono" aria-hidden="true"><use href="#i-ojo"/></svg>40 m visibilidad</li><li><svg class="icono" aria-hidden="true"><use href="#i-cueva"/></svg>Bóveda 10 m</li></ul>
+      </li>
+      <li class="ficha">
+        <div class="ficha__tabla"><h3>Xooch'</h3><span>Semiabierto</span></div>
+        <div class="foto-pendiente"><img src="../assets/fotos/Galeria-Cenote-Xoock-en-cenotes-santa-barbara-1.webp" alt="Apertura del Cenote Xooch' con árboles y raíces sobre el agua" loading="lazy"></div>
+        <p>Agua turquesa, raíces colgantes y un árbol que descansa en el fondo, visible desde la superficie.</p>
+        <ul class="pictos"><li><svg class="icono" aria-hidden="true"><use href="#i-ojo"/></svg>~40 m visibilidad</li><li><svg class="icono" aria-hidden="true"><use href="#i-hoja"/></svg>Raíces colgantes</li></ul>
+      </li>
+      <li class="ficha">
+        <div class="ficha__tabla"><h3>Pool Cocom</h3><span>Abierto</span></div>
+        <div class="foto-pendiente"><img src="../assets/fotos/Galeria-Cenote-Pool-Cocom-en-cenotes-santa-barbara-1.webp" alt="Cenote Pool Cocom abierto, rodeado de vegetación" loading="lazy"></div>
+        <p>Rodeado de selva, con cascadas, mirador y elevador de acceso. Por seguridad, no se permiten clavados.</p>
+        <ul class="pictos"><li><svg class="icono" aria-hidden="true"><use href="#i-profundidad"/></svg>~15 m</li><li><svg class="icono" aria-hidden="true"><use href="#i-elevador"/></svg>Elevador</li></ul>
+      </li>
+    </ul>
+  </section>
+
+  <!-- MAPA OFICIAL -->
+  <section class="mapa" id="mapa" aria-labelledby="mapa-titulo">
+    <div class="contenedor mapa__fila">
+      <figure class="mapa__figura">
+        <img src="../assets/marca/mapa-recorrido.webp" alt="Mapa oficial del recorrido de Santa Bárbara con la ubicación de los cenotes, el restaurante, los servicios y las rutas" loading="lazy">
+        <figcaption>Mapa oficial del recorrido</figcaption>
+      </figure>
+      <div class="mapa__texto">
+        <header class="encabezado">
+          <span class="encabezado__num" aria-hidden="true">02</span>
+          <h2 id="mapa-titulo">Así es tu recorrido</h2>
+        </header>
+        <ol class="ruta">
+          <li><span><strong>Taquilla.</strong> Recibe tu chaleco y las indicaciones de seguridad.</span></li>
+          <li><span><strong>Elige tu transporte.</strong> Bicicleta, Expreso Santa Bárbara o combi.</span></li>
+          <li><span><strong>Nada en los cenotes.</strong> Cascabel, Chacsikín, Xooch' y Pool Cocom, con guardavidas en cada uno.</span></li>
+          <li><span><strong>Descansa.</strong> Zona de descanso, mirador y juegos de agua para los niños.</span></li>
+          <li><span><strong>Come.</strong> Cocina yucateca en el restaurante o algo ligero en Snacks &amp; Beer.</span></li>
+        </ol>
+        <ul class="servicios" aria-label="Servicios incluidos">
+          <li><svg class="icono" aria-hidden="true"><use href="#i-salvavidas"/></svg>Chaleco</li>
+          <li><svg class="icono" aria-hidden="true"><use href="#i-regadera"/></svg>Regaderas</li>
+          <li><svg class="icono" aria-hidden="true"><use href="#i-wifi"/></svg>Wifi</li>
+          <li><svg class="icono" aria-hidden="true"><use href="#i-estacionamiento"/></svg>Estacionamiento</li>
+          <li><svg class="icono" aria-hidden="true"><use href="#i-juegos"/></svg>Splash pad</li>
+          <li><svg class="icono" aria-hidden="true"><use href="#i-mirador"/></svg>Mirador</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- TARIFAS: tablero -->
+  <section class="tarifas" id="tarifas" aria-labelledby="tarifas-titulo">
+    <div class="contenedor">
+      <div class="tablero">
+        <header class="tablero__cabeza">
+          <h2 id="tarifas-titulo">Tarifas 2026</h2>
+          <p>Por persona · MXN · IVA incluido · Niños de 4 a 10 años</p>
+        </header>
+        <div class="tablero__fila">
+          <article class="tablero__col" aria-labelledby="t-p1">
+            <h3 id="t-p1">Paquete 1 <small>Experiencia en cenotes</small></h3>
+            <dl class="precios">
+              <div><dt>Adulto · taquilla</dt><dd data-precio="p1-taquilla-adulto"></dd></div>
+              <div><dt>Niño · taquilla</dt><dd data-precio="p1-taquilla-nino"></dd></div>
+              <div><dt>Adulto · con transporte</dt><dd data-precio="p1-transporte-adulto"></dd></div>
+              <div><dt>Niño · con transporte</dt><dd data-precio="p1-transporte-nino"></dd></div>
+            </dl>
+            <p class="tablero__incluye">Incluye nado en los 4 cenotes, chaleco, transporte interno, juegos de agua, regaderas, wifi y estacionamiento.</p>
+            <a class="boton boton--cta" href="#" data-reservar="p1"><svg class="icono" aria-hidden="true"><use href="#i-whatsapp"/></svg>Reservar Paquete 1</a>
+          </article>
+          <article class="tablero__col" aria-labelledby="t-p2">
+            <h3 id="t-p2">Paquete 2 <small>Cenotes + comida yucateca</small></h3>
+            <dl class="precios">
+              <div><dt>Adulto · taquilla</dt><dd data-precio="p2-taquilla-adulto"></dd></div>
+              <div><dt>Niño · taquilla</dt><dd data-precio="p2-taquilla-nino"></dd></div>
+              <div><dt>Adulto · con transporte</dt><dd data-precio="p2-transporte-adulto"></dd></div>
+              <div><dt>Niño · con transporte</dt><dd data-precio="p2-transporte-nino"></dd></div>
+            </dl>
+            <p class="tablero__incluye">Todo lo del Paquete 1 más un plato fuerte de cocina tradicional yucateca. Bebidas y postres por separado.</p>
+            <a class="boton boton--cta" href="#" data-reservar="p2"><svg class="icono" aria-hidden="true"><use href="#i-whatsapp"/></svg>Reservar Paquete 2</a>
+          </article>
+        </div>
+        <p class="tablero__nota" data-dato="condicionesTransporte"></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- MODALIDADES: lista editorial -->
+  <section class="modalidades" aria-labelledby="mod-titulo">
+    <div class="contenedor">
+      <header class="encabezado">
+        <span class="encabezado__num" aria-hidden="true">03</span>
+        <h2 id="mod-titulo">Tu visita, a tu manera</h2>
+      </header>
+      <ol class="editorial">
+        <li><h3>En familia</h3><p>Juegos de agua, guardavidas certificados y menú para todas las edades.</p></li>
+        <li><h3>Aventura ligera</h3><p>Pedalea entre cenotes y haz esnórquel con hasta 40 metros de visibilidad.</p></li>
+        <li><h3>Con desayuno</h3><p>Chilaquiles, huevos, jugos y café en Snacks &amp; Beer <span data-dato="horario.desayuno"></span>.</p></li>
+        <li><h3>Escuelas</h3><p>Visitas educativas sobre el agua, los cenotes y la cultura maya.</p></li>
+        <li><h3>Empresas</h3><p>Integración de equipos con comida, recorridos y actividades al aire libre.</p></li>
+        <li><h3>Privadas</h3><p>Grupos cerrados, celebraciones y eventos con experiencia a la medida.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- ACCESIBILIDAD -->
+  <section class="accesible" id="accesibilidad" aria-labelledby="acc-titulo">
+    <div class="contenedor accesible__fila">
+      <div class="accesible__texto">
+        <p class="sello">Destino incluyente</p>
+        <h2 id="acc-titulo">Accesible para todos</h2>
+        <p>El cenote Pool Cocom tiene elevador de acceso, caminos accesibles y asistencia personalizada para personas con discapacidad, adultos mayores y mujeres embarazadas.</p>
+        <a class="boton boton--cta" href="#" data-reservar=""><svg class="icono" aria-hidden="true"><use href="#i-accesible"/></svg>Planear una visita accesible</a>
+      </div>
+      <div class="accesible__foto foto-pendiente"><img src="../assets/fotos/Elevador-cenotes-santa-barbara.webp" alt="Elevador de acceso al Cenote Pool Cocom" loading="lazy"></div>
+    </div>
+  </section>
+
+  <!-- RESTAURANTE Y TIENDA -->
+  <section class="restaurante" id="restaurante" aria-labelledby="rest-titulo">
+    <div class="contenedor">
+      <header class="encabezado">
+        <span class="encabezado__num" aria-hidden="true">04</span>
+        <h2 id="rest-titulo">Sabores de Yucatán</h2>
+      </header>
+      <div class="restaurante__fila">
+        <div class="mosaico">
+          <div class="foto-pendiente"><img src="../assets/fotos/Comida-de-Restaurante-Santa-Barbara-1.webp" alt="Platillos yucatecos con sopa de lima" loading="lazy"></div>
+          <div class="foto-pendiente"><img src="../assets/fotos/Comida-de-Restaurante-Santa-Barbara-2.webp" alt="Empanadas con salsa" loading="lazy"></div>
+          <div class="foto-pendiente"><img src="../assets/fotos/Comida-de-Restaurante-Santa-Barbara-3.webp" alt="Platillo con tostadas y verduras" loading="lazy"></div>
+          <div class="foto-pendiente"><img src="../assets/fotos/Comida-de-Restaurante-Santa-Barbara-4.webp" alt="Platillo yucateco con salsas" loading="lazy"></div>
+        </div>
+        <div class="restaurante__texto">
+          <h3>Restaurante de cocina tradicional</h3>
+          <p>Cochinita pibil, carne a la yucateca, queso relleno, papadzules, sopa de lima y empanadas de chaya con queso.</p>
+          <h3>Snacks &amp; Beer</h3>
+          <p>Desayunos <span data-dato="horario.desayuno"></span> y algo ligero entre cenote y cenote.</p>
+          <div class="tienda" id="tienda">
+            <div class="foto-pendiente"><img src="../assets/fotos/Galeria-Tienda-de-Artesanias-3.webp" alt="Artesanías de la tienda" loading="lazy"></div>
+            <div><h3>Tienda de artesanías</h3><p>Ternos, guayaberas y piezas de sosquil hechas por artesanos de la región.</p></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- RESEÑAS -->
+  <section class="resenas" aria-labelledby="res-titulo">
+    <div class="contenedor">
+      <header class="encabezado">
+        <span class="encabezado__num" aria-hidden="true">05</span>
+        <h2 id="res-titulo">Voces del recorrido</h2>
+      </header>
+      <div class="resenas__fila">
+        <blockquote><span class="pendiente">Reseña de ejemplo</span><p>Aquí irá la reseña real de un visitante, elegida y capturada desde el administrador.</p><footer>Nombre del visitante · Ciudad</footer></blockquote>
+        <blockquote><span class="pendiente">Reseña de ejemplo</span><p>Aquí irá la reseña real de un visitante, elegida y capturada desde el administrador.</p><footer>Nombre del visitante · Ciudad</footer></blockquote>
+      </div>
+    </div>
+  </section>
+
+  <!-- REGLAMENTO: letrero -->
+  <section class="reglamento" aria-labelledby="reg-titulo">
+    <div class="contenedor">
+      <div class="letrero">
+        <h2 id="reg-titulo">Reglamento del parque</h2>
+        <p class="letrero__bajada">Ayúdanos a conservar este espacio natural</p>
+        <ul>
+          <li><svg class="icono" aria-hidden="true"><use href="#i-salvavidas"/></svg><span>Chaleco obligatorio</span></li>
+          <li><svg class="icono" aria-hidden="true"><use href="#i-regadera"/></svg><span>Ducha antes de entrar</span></li>
+          <li><svg class="icono" aria-hidden="true"><use href="#i-prohibido"/></svg><span>Sin bloqueador</span></li>
+          <li><svg class="icono" aria-hidden="true"><use href="#i-prohibido"/></svg><span>Sin mezclilla ni aletas</span></li>
+          <li><svg class="icono" aria-hidden="true"><use href="#i-prohibido"/></svg><span>Sin alimentos; solo agua</span></li>
+          <li><svg class="icono" aria-hidden="true"><use href="#i-prohibido"/></svg><span>Sin mascotas</span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- PREGUNTAS Y CÓMO LLEGAR -->
+  <section class="final" id="llegar" aria-labelledby="faq-titulo">
+    <div class="contenedor final__fila">
+      <div class="faq">
+        <header class="encabezado"><span class="encabezado__num" aria-hidden="true">06</span><h2 id="faq-titulo">Preguntas frecuentes</h2></header>
+        <details><summary>¿Cuál es el horario?</summary><p><span data-dato="horario.general"></span></p></details>
+        <details><summary>¿Cuánto cuesta la entrada?</summary><p>El Paquete 1 en taquilla cuesta <span data-precio="p1-taquilla-adulto"></span> por adulto. Con transporte redondo desde Mérida cuesta <span data-precio="p1-transporte-adulto"></span>.</p></details>
+        <details><summary>¿Puedo llevar comida?</summary><p>No se permiten alimentos ni bebidas en el área de cenotes, solo agua embotellada.</p></details>
+        <details><summary>¿Es accesible para silla de ruedas?</summary><p>Sí. Pool Cocom tiene elevador, caminos accesibles y asistencia personalizada.</p></details>
+      </div>
+      <div class="llegar">
+        <h2>Cómo llegar</h2>
+        <ul class="llegar__datos">
+          <li><svg class="icono" aria-hidden="true"><use href="#i-pin"/></svg><span data-dato="contacto.direccion"></span></li>
+          <li><svg class="icono" aria-hidden="true"><use href="#i-reloj"/></svg><span data-dato="horario.general"></span></li>
+          <li><svg class="icono" aria-hidden="true"><use href="#i-telefono"/></svg><a data-dato-enlace="contacto.telefono" href="#"><span data-dato="contacto.telefono"></span></a></li>
+        </ul>
+        <iframe class="mapa-embebido" data-mapa title="Mapa de ubicación de Cenotes Santa Bárbara en Homún" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="pie">
+  <div class="contenedor pie__fila">
+    <img class="logo logo--sobre-oscuro" src="../assets/marca/logo-sobre-oscuro.svg" alt="Cenotes Santa Bárbara" width="220" height="66" loading="lazy">
+    <img class="logo logo--sobre-claro" src="../assets/marca/logo-sobre-claro.svg" alt="Cenotes Santa Bárbara" width="220" height="66" loading="lazy">
+    <nav aria-label="Redes sociales" class="pie__redes">
+      <a href="https://www.facebook.com/cenotessantabarbara">Facebook</a>
+      <a href="https://www.instagram.com/cenotesantabarbara">Instagram</a>
+      <a href="https://www.youtube.com/@cenotesantabarbara">YouTube</a>
+      <a href="https://www.tiktok.com/@cenotes.santabarbara">TikTok</a>
+    </nav>
+    <p class="pie__legal"><a href="#">Aviso de privacidad</a> · <a href="#">Política de cookies</a> · © <span data-anio></span> Cenotes Santa Bárbara</p>
+  </div>
+</footer>
+
+<script src="../compartido/datos.js"></script>
+<script src="../compartido/sitio.js"></script>
+<script src="../compartido/verificar-contraste.js"></script>
+</body>
+</html>

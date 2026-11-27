@@ -1,0 +1,118 @@
+/* ============================================================
+   CAPA SEMÁNTICA
+   Los componentes SOLO usan estas variables (--color-*).
+   Todo tono se deriva de los 6 colores de marca con color-mix(),
+   sin valores directos. Contrastes verificados (WCAG 2.2 AA)
+   con compartido/verificar-contraste.js.
+   Modos: oscuro (predeterminado) · claro · contraste (alto contraste)
+   ============================================================ */
+
+:root,
+:root[data-modo="oscuro"] {
+  color-scheme: dark;
+  --color-fondo:           var(--marca-verde-profundo);
+  --color-fondo-alterno:   color-mix(in srgb, var(--marca-verde-profundo) 88%, var(--marca-azul-agua));
+  --color-superficie:      color-mix(in srgb, var(--marca-verde-profundo) 92%, var(--marca-marfil));
+  --color-superficie-alta: color-mix(in srgb, var(--marca-verde-profundo) 86%, var(--marca-marfil));
+  --color-borde:           color-mix(in srgb, var(--marca-verde-profundo) 55%, var(--marca-marfil));
+  --color-borde-suave:     color-mix(in srgb, var(--marca-verde-profundo) 78%, var(--marca-marfil));
+
+  --color-texto:           var(--marca-marfil);
+  --color-texto-suave:     color-mix(in srgb, var(--marca-marfil) 80%, var(--marca-verde-profundo));
+  --color-titulo:          var(--marca-marfil);
+  --color-acento:          color-mix(in srgb, var(--marca-verde-identidad) 50%, var(--marca-marfil));
+  --color-acento-calido:   color-mix(in srgb, var(--marca-naranja-toh) 70%, var(--marca-marfil));
+  --color-enlace:          var(--color-acento);
+
+  --color-cta-fondo:       color-mix(in srgb, var(--marca-naranja-toh) 75%, var(--marca-marfil));
+  --color-cta-fondo-hover: color-mix(in srgb, var(--marca-naranja-toh) 60%, var(--marca-marfil));
+  --color-cta-texto:       var(--marca-verde-profundo);
+  --color-boton-fondo:     var(--color-superficie-alta);
+  --color-boton-texto:     var(--color-texto);
+
+  /* Superficies de marca: siempre con texto marfil encima */
+  --color-agua:            var(--marca-azul-agua);
+  --color-agua-texto:      var(--marca-marfil);
+  --color-madera:          var(--marca-cafe-madera);
+  --color-madera-oscura:   color-mix(in srgb, var(--marca-cafe-madera) 55%, var(--marca-verde-profundo));
+  --color-madera-texto:    var(--marca-marfil);
+  --color-identidad:       var(--marca-verde-identidad);
+  --color-toh:             var(--marca-naranja-toh);
+
+  --color-velo:            color-mix(in srgb, var(--marca-verde-profundo) 72%, transparent);
+  --color-velo-fuerte:     color-mix(in srgb, var(--marca-verde-profundo) 90%, transparent);
+  --color-sombra:          color-mix(in srgb, var(--marca-verde-profundo) 60%, transparent);
+  --color-foco:            var(--color-acento-calido);
+  --color-pendiente:       var(--color-acento-calido);
+
+  --borde-ancho: 1px;
+  --foco-ancho: 3px;
+}
+
+:root[data-modo="claro"] {
+  color-scheme: light;
+  --color-fondo:           var(--marca-marfil);
+  --color-fondo-alterno:   color-mix(in srgb, var(--marca-marfil) 90%, var(--marca-azul-agua));
+  --color-superficie:      color-mix(in srgb, var(--marca-marfil) 94%, var(--marca-cafe-madera));
+  --color-superficie-alta: color-mix(in srgb, var(--marca-marfil) 88%, var(--marca-cafe-madera));
+  --color-borde:           color-mix(in srgb, var(--marca-verde-profundo) 55%, var(--marca-marfil));
+  --color-borde-suave:     color-mix(in srgb, var(--marca-verde-profundo) 22%, var(--marca-marfil));
+
+  --color-texto:           var(--marca-verde-profundo);
+  --color-texto-suave:     color-mix(in srgb, var(--marca-verde-profundo) 82%, var(--marca-marfil));
+  --color-titulo:          var(--marca-verde-profundo);
+  --color-acento:          color-mix(in srgb, var(--marca-verde-identidad) 55%, var(--marca-verde-profundo));
+  --color-acento-calido:   color-mix(in srgb, var(--marca-naranja-toh) 55%, var(--marca-verde-profundo));
+  --color-enlace:          var(--color-acento);
+
+  --color-cta-fondo:       color-mix(in srgb, var(--marca-naranja-toh) 60%, var(--marca-verde-profundo));
+  --color-cta-fondo-hover: color-mix(in srgb, var(--marca-naranja-toh) 45%, var(--marca-verde-profundo));
+  --color-cta-texto:       var(--marca-marfil);
+  --color-boton-fondo:     var(--color-superficie-alta);
+  --color-boton-texto:     var(--color-texto);
+
+  --color-madera-oscura:   var(--marca-cafe-madera);
+  --color-velo:            color-mix(in srgb, var(--marca-verde-profundo) 62%, transparent);
+  --color-velo-fuerte:     color-mix(in srgb, var(--marca-verde-profundo) 85%, transparent);
+  --color-sombra:          color-mix(in srgb, var(--marca-verde-profundo) 18%, transparent);
+  --color-foco:            var(--marca-azul-agua);
+  --color-pendiente:       var(--color-acento-calido);
+}
+
+/* Alto contraste: para personas con baja visión.
+   Solo marfil y verde profundo (11:1, por encima de AAA),
+   sin texturas, sin transparencias y sin animaciones. */
+:root[data-modo="contraste"] {
+  color-scheme: dark;
+  --color-fondo:           var(--marca-verde-profundo);
+  --color-fondo-alterno:   var(--marca-verde-profundo);
+  --color-superficie:      var(--marca-verde-profundo);
+  --color-superficie-alta: var(--marca-verde-profundo);
+  --color-borde:           var(--marca-marfil);
+  --color-borde-suave:     var(--marca-marfil);
+  --color-texto:           var(--marca-marfil);
+  --color-texto-suave:     var(--marca-marfil);
+  --color-titulo:          var(--marca-marfil);
+  --color-acento:          var(--marca-marfil);
+  --color-acento-calido:   var(--marca-marfil);
+  --color-enlace:          var(--marca-marfil);
+  --color-cta-fondo:       var(--marca-marfil);
+  --color-cta-fondo-hover: var(--marca-marfil);
+  --color-cta-texto:       var(--marca-verde-profundo);
+  --color-boton-fondo:     var(--marca-verde-profundo);
+  --color-boton-texto:     var(--marca-marfil);
+  --color-agua:            var(--marca-verde-profundo);
+  --color-agua-texto:      var(--marca-marfil);
+  --color-madera:          var(--marca-verde-profundo);
+  --color-madera-oscura:   var(--marca-verde-profundo);
+  --color-madera-texto:    var(--marca-marfil);
+  --color-identidad:       var(--marca-marfil);
+  --color-toh:             var(--marca-marfil);
+  --color-velo:            var(--marca-verde-profundo);
+  --color-velo-fuerte:     var(--marca-verde-profundo);
+  --color-sombra:          transparent;
+  --color-foco:            var(--marca-marfil);
+  --color-pendiente:       var(--marca-marfil);
+  --borde-ancho: 2px;
+  --foco-ancho: 4px;
+}

@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="es" data-modo="oscuro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Elige el tema · Cenotes Santa Bárbara</title>
+<script>(function(){var r=document.documentElement;try{var m=localStorage.getItem("sb.modo"),t=localStorage.getItem("sb.texto");r.dataset.modo=m||"oscuro";if(t)r.dataset.texto=t;}catch(e){}})();</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chewy&family=Lilita+One&family=Nunito+Sans:opsz,wght@6..12,400;6..12,700;6..12,800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="compartido/marca.css">
+<link rel="stylesheet" href="compartido/semantico.css">
+<link rel="stylesheet" href="compartido/base.css">
+<style>
+  .selector { padding: 3rem 0 4rem; }
+  .selector__cabeza { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 1rem; margin-bottom: 3rem; }
+  .selector__cabeza .logo { width: 240px; }
+  .selector h1 { font-family: var(--fuente-titulo); font-size: clamp(2.2rem, 5vw, 3.4rem); }
+  .selector__cabeza p { color: var(--color-texto-suave); max-width: 62ch; font-size: 1.1rem; }
+  .temas { display: flex; flex-wrap: wrap; gap: 1.5rem; list-style: none; }
+  .tema { flex: 1 1 320px; display: flex; flex-direction: column; border-radius: 1.25rem; overflow: hidden; background: var(--color-superficie); border: var(--borde-ancho) solid var(--color-borde-suave); }
+  .tema img { width: 100%; aspect-ratio: 900 / 572; object-fit: cover; object-position: top; border-bottom: var(--borde-ancho) solid var(--color-borde-suave); }
+  .tema__texto { display: flex; flex-direction: column; gap: .6rem; padding: 1.5rem; flex: 1; }
+  .tema__num { font-weight: 800; letter-spacing: .12em; text-transform: uppercase; font-size: .82rem; color: var(--color-acento); }
+  .tema h2 { font-family: var(--fuente-titulo); font-size: 2rem; }
+  .tema p { color: var(--color-texto-suave); }
+  .tema ul { list-style: none; display: flex; flex-direction: column; gap: .3rem; margin: .25rem 0 1rem; font-size: .95rem; }
+  .tema li::before { content: "✓ "; color: var(--color-acento); font-weight: 800; }
+  .tema .boton { margin-top: auto; align-self: flex-start; }
+  .comun { margin-top: 3rem; padding: 2rem; border-radius: 1.25rem; background: var(--color-superficie); border: var(--borde-ancho) solid var(--color-borde-suave); }
+  .comun h2 { font-family: var(--fuente-titulo); font-size: 1.7rem; margin-bottom: 1rem; }
+  .comun ul { display: flex; flex-wrap: wrap; gap: .75rem 2rem; list-style: none; }
+  .comun li { flex: 1 1 300px; display: flex; gap: .6rem; }
+  .comun li::before { content: "•"; color: var(--color-acento-calido); font-weight: 800; }
+</style>
+</head>
+<body>
+<a class="saltar" href="#contenido">Saltar al contenido</a>
+<div class="barra-util">
+  <div class="contenedor barra-util__fila">
+    <div class="controles">
+      <div class="grupo-control" role="group" aria-label="Modo de visualización">
+        <button type="button" data-accion="modo" data-valor="oscuro" title="Modo oscuro"><svg class="icono" aria-hidden="true"><use href="#i-luna"/></svg><span class="sr-only">Modo oscuro</span></button>
+        <button type="button" data-accion="modo" data-valor="claro" title="Modo claro"><svg class="icono" aria-hidden="true"><use href="#i-sol"/></svg><span class="sr-only">Modo claro</span></button>
+        <button type="button" data-accion="modo" data-valor="contraste" title="Alto contraste"><svg class="icono" aria-hidden="true"><use href="#i-contraste"/></svg><span class="sr-only">Alto contraste</span></button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<main id="contenido" class="selector">
+  <div class="contenedor">
+    <header class="selector__cabeza">
+      <img class="logo logo--sobre-oscuro" src="assets/marca/logo-sobre-oscuro.svg" alt="Cenotes Santa Bárbara" width="240" height="72">
+      <img class="logo logo--sobre-claro" src="assets/marca/logo-sobre-claro.svg" alt="Cenotes Santa Bárbara" width="240" height="72">
+      <h1>Tres propuestas para el nuevo sitio</h1>
+      <p>Las tres usan el mismo contenido, los colores y tipografías del Manual de Identidad 2026, y funcionan en modo oscuro, claro y alto contraste. Elijan la que mejor represente a Santa Bárbara; las otras dos quedan guardadas por si se necesitan después.</p>
+    </header>
+
+    <ul class="temas">
+      <li class="tema">
+        <img src="assets/vistas/agua.webp" alt="Vista previa del tema Agua: portada a pantalla completa con la foto del Cenote Cascabel" width="900" height="572">
+        <div class="tema__texto">
+          <span class="tema__num">Tema 1</span>
+          <h2>Agua</h2>
+          <p>Inmersivo, como entrar al cenote. Cada cenote es un capítulo de pantalla completa separado por ondas de agua.</p>
+          <ul><li>Portada lista para video corto de fondo</li><li>Capítulos por cenote con datos clave</li><li>Paquetes sobre banda azul agua</li></ul>
+          <a class="boton boton--cta" href="agua/index.html">Ver tema Agua</a>
+        </div>
+      </li>
+      <li class="tema">
+        <img src="assets/vistas/madera.webp" alt="Vista previa del tema Madera: portada editorial con fotos tipo polaroid y cabecera de madera" width="900" height="572">
+        <div class="tema__texto">
+          <span class="tema__num">Tema 2</span>
+          <h2>Madera</h2>
+          <p>Inspirado en la señalética del parque: letreros, el mapa oficial del recorrido y un tablero de precios.</p>
+          <ul><li>Letreros y postes de dirección</li><li>Mapa oficial del recorrido</li><li>Carrusel de cenotes y tablero de tarifas</li></ul>
+          <a class="boton boton--cta" href="madera/index.html">Ver tema Madera</a>
+        </div>
+      </li>
+      <li class="tema">
+        <img src="assets/vistas/toh.webp" alt="Vista previa del tema Toh: Toh saludando junto al título principal" width="900" height="572">
+        <div class="tema__texto">
+          <span class="tema__num">Tema 3</span>
+          <h2>Toh</h2>
+          <p>Toh, el guardián de los cenotes, guía la visita con consejos. Cercano para familias y turismo accesible.</p>
+          <ul><li>Comparador de los 4 cenotes</li><li>Precios en taquilla y con transporte</li><li>Barra fija de Reservar en celular</li></ul>
+          <a class="boton boton--cta" href="toh/index.html">Ver tema Toh</a>
+        </div>
+      </li>
+    </ul>
+
+    <section class="comun" aria-labelledby="comun-titulo">
+      <h2 id="comun-titulo">Incluido en cualquier tema</h2>
+      <ul>
+        <li>Modo oscuro, claro y alto contraste para personas con baja visión</li>
+        <li>Control de tamaño de texto y navegación completa con teclado</li>
+        <li>Compatible con lectores de pantalla</li>
+        <li>Español e inglés, preparado para agregar francés</li>
+        <li>Precios desde una sola fuente: se cambian una vez y se actualizan en todo el sitio</li>
+        <li>Botón de Reservar que abre WhatsApp con el paquete elegido</li>
+        <li>Administrador para editar textos, fotos, precios y reseñas</li>
+        <li>SEO por idioma y Google Analytics</li>
+      </ul>
+    </section>
+  </div>
+</main>
+<script src="compartido/datos.js"></script>
+<script src="compartido/sitio.js"></script>
+</body>
+</html>

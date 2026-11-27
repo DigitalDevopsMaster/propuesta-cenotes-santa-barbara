@@ -1,0 +1,20 @@
+/* ============================================================
+   MARCA · Cenotes Santa Bárbara
+   Fuente: Manual de Identidad Visual 2026, pág. 14.
+   ÚNICO archivo con valores hexadecimales del proyecto.
+   Si el diseñador cambia un color, se cambia aquí y todos los
+   tonos derivados (semantico.css) se recalculan solos.
+   ============================================================ */
+:root {
+  --marca-verde-identidad: #4E962D;
+  --marca-azul-agua:       #075D86;
+  --marca-cafe-madera:     #805338;
+  --marca-naranja-toh:     #CB7137;
+  --marca-marfil:          #F6F3EC;
+  --marca-verde-profundo:  #243A2D;
+
+  /* Tipografía (manual pág. 17). Texto de lectura: sans neutra. */
+  --fuente-titulo-expresivo: "Chewy", "Lilita One", system-ui, sans-serif;
+  --fuente-titulo:           "Lilita One", "Nunito Sans", system-ui, sans-serif;
+  --fuente-texto:            "Nunito Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
