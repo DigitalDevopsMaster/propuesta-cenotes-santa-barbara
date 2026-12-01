@@ -20,7 +20,6 @@ El botón **"N pendientes"** de la banda superior de cada maqueta lista todos.
 | Pendiente | Archivo provisional | Responsable |
 |---|---|---|
 | Logo oficial en SVG | `assets/marca/logo-sobre-oscuro.svg`, `logo-sobre-claro.svg` (extraídos del manual) | Diseñador |
-| Toh en PNG transparente, alta calidad | `assets/marca/toh-*.webp` (recortados del manual) | Diseñador |
 | Pictogramas oficiales en SVG | Íconos de línea genéricos en `compartido/sitio.js` | Diseñador |
 | Mapa oficial en alta resolución | `assets/marca/mapa-recorrido.webp` | Diseñador |
 | Fotografías en alta resolución | `assets/fotos/*` (descargadas del sitio actual, 400-800 px) | Cliente |

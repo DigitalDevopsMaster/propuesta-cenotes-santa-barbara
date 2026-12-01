@@ -58,7 +58,6 @@ window.DATOS = {
   /* Pendientes que no son datos de texto (recursos gráficos, cuentas) */
   pendientesExtra: [
     { etiqueta: "Logo oficial en SVG (el actual se extrajo del manual)", responsable: "Diseñador" },
-    { etiqueta: "PNG transparentes de Toh en alta calidad", responsable: "Diseñador" },
     { etiqueta: "Pictogramas oficiales en SVG", responsable: "Diseñador" },
     { etiqueta: "Fotografías en alta resolución", responsable: "Cliente" },
     { etiqueta: "Reseñas reales de visitantes", responsable: "Cliente" },
