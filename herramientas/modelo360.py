@@ -11,6 +11,7 @@ Uso (Python de ComfyUI, solo necesita numpy y Pillow):
 - Los bordes de rocas se conservan: quedan caras pintadas en lugar de huecos.
   Con --corte se puede volver a cortar bordes extremos (0 = no cortar).
 - Se eliminan las piezas sueltas pequeñas (las que quedarían flotando en el cielo).
+- En cada cuadro se elige la diagonal que sigue la forma (evita el escalonado en objetos inclinados).
 - El modelo queda con el punto de captura en (0, altura, 0) y el piso en y = 0.
 """
 import argparse, json, math, struct
@@ -71,7 +72,11 @@ def construir(prof, lej, altura, corte, alto_grados=25.0, alto_dist=12.0, nadir=
             alto_lejano = el_min > alto_grados and min(zs) > alto_dist
             if any([lej[j, i], lej[j, i + 1], lej[j + 1, i], lej[j + 1, i + 1]]) or borde or alto_lejano:
                 descartados += 1; continue
-            idx += [a, c, b, b, c, d]
+            # diagonal que sigue la forma: la que une los vértices de profundidad más parecida
+            if abs(math.log(zs[1] / zs[2])) <= abs(math.log(zs[0] / zs[3])):
+                idx += [a, c, b, b, c, d]      # diagonal b-c
+            else:
+                idx += [a, c, d, a, d, b]      # diagonal a-d
     return pos, np.array(idx, np.uint32), descartados
 
 

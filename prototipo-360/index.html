@@ -127,7 +127,8 @@
     </div>
     <div class="interruptores" role="group" aria-label="Estilo de Toh">
       <button type="button" data-toh="2d" aria-pressed="true">Toh 2D</button>
-      <button type="button" data-toh="3d" aria-pressed="false">Toh 3D low poly</button>
+      <button type="button" data-toh="3d" aria-pressed="false">Toh 3D</button>
+      <button type="button" data-toh="3dh" aria-pressed="false">Toh 3D texturizado</button>
     </div>
     <div class="interruptores">
       <button type="button" id="poligonos" aria-pressed="false">▦ Ver polígonos</button>
@@ -181,7 +182,7 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { computeBoundsTree, acceleratedRaycast } from "three-mesh-bvh";
 THREE.BufferGeometry.prototype.computeBoundsTree = computeBoundsTree;   /* raycast rápido contra el modelo */
 THREE.Mesh.prototype.raycast = acceleratedRaycast;
-import { crearToh3D } from "./toh3d.js";
+import { crearToh3D, crearTohHibrido } from "./toh3d.js";
 import { crearMapaInventado } from "./mapa-inventado.js";
 
 /* ================= Configuración de la escena =================
@@ -353,22 +354,25 @@ function moverBurbujas(dt, t) {
 }
 /* Toh 3D low poly */
 const toh3d = crearToh3D(THREE); toh.add(toh3d.grupo); toh3d.grupo.visible = false;
+const tohHibrido = crearTohHibrido(THREE); toh.add(tohHibrido.grupo); tohHibrido.grupo.visible = false;
+function texturasHibrido() { if (texToh.frente && texToh.lado && texToh.espalda) tohHibrido.ponerTexturas({ frente: texToh.frente, lado: texToh.lado, espalda: texToh.espalda }); }
 escena.add(new THREE.HemisphereLight(0xfff6e0, 0x3a4a3a, 1.7));
 const sol = new THREE.DirectionalLight(0xffffff, 1.4); sol.position.set(4, 8, 3); escena.add(sol);
 let estiloToh = "2d";
 function ponerEstiloToh(e) {
-  estiloToh = e; spriteToh.visible = e === "2d"; toh3d.grupo.visible = e === "3d"; sombra.visible = true;
+  estiloToh = e; spriteToh.visible = e === "2d"; toh3d.grupo.visible = e === "3d"; tohHibrido.grupo.visible = e === "3dh"; sombra.visible = true;
   document.querySelectorAll("[data-toh]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.toh === e)));
 }
 /* Vista 2D según el ángulo entre hacia dónde mira Toh y la cámara */
-const VISTAS = ["espalda", "espalda", "lado", "tres_cuartos", "frente"];   /* tres cuartos de espalda: pendiente (Kontext devolvió una vista de frente) */
+/* Tres vistas bastan: espalda, lado y frente; el otro lado es espejo */
 function vista2D() {
   const r = toh3d.rumbo(), f = new THREE.Vector3(Math.sin(r), 0, Math.cos(r));
   const c = new THREE.Vector3(toh.position.x - camara.position.x, 0, toh.position.z - camara.position.z).normalize();
   const angulo = Math.acos(THREE.MathUtils.clamp(f.dot(c), -1, 1));          /* 0 = de espaldas a la cámara, π = de frente */
   const derechaPantalla = new THREE.Vector3(-c.z, 0, c.x);
   const voltear = f.dot(derechaPantalla) > 0 ? -1 : 1;                         /* las vistas miran a la izquierda: espejo si mira a la derecha */
-  return { nombre: VISTAS[Math.min(4, Math.round(angulo / (Math.PI / 4)))], voltear };
+  const nombre = angulo < Math.PI / 3 ? "espalda" : angulo < (2 * Math.PI) / 3 ? "lado" : "frente";
+  return { nombre, voltear };
 }
 
 /* ================= Letrero ================= */
@@ -398,7 +402,7 @@ const botonEntrar = document.getElementById("entrar");
 /* Carga con fetch + createImageBitmap: decodifica fuera del hilo principal, no depende de <img>
    y permite pedir los bytes del mapa de profundidad sin conversión de color. */
 let cargadas = 0;
-const TOTAL = 7;
+const TOTAL = 6;
 async function textura(url, { datos = false } = {}) {
   const r = await fetch(url);
   if (!r.ok) throw new Error(url + " → " + r.status);
@@ -463,9 +467,9 @@ const cargas = mapa3D ? [Promise.resolve().then(() => {
 ];
 Promise.all([
   ...cargas,
-  textura("../temas/assets/marca/toh-frente.webp").then((t) => { t.colorSpace = THREE.SRGBColorSpace; t.generateMipmaps = false; t.minFilter = THREE.LinearFilter; texToh.frente = t; ponerTextura("frente"); }),
-  ...["tres_cuartos", "lado", "espalda"].map((n) => textura(`assets/toh/${n}.webp`)
-    .then((t) => { t.colorSpace = THREE.SRGBColorSpace; t.generateMipmaps = false; t.minFilter = THREE.LinearFilter; texToh[n] = t; })
+  textura("../temas/assets/marca/toh-frente.webp").then((t) => { t.colorSpace = THREE.SRGBColorSpace; t.generateMipmaps = false; t.minFilter = THREE.LinearFilter; texToh.frente = t; ponerTextura("frente"); texturasHibrido(); }),
+  ...["lado", "espalda"].map((n) => textura(`assets/toh/${n}.webp`)
+    .then((t) => { t.colorSpace = THREE.SRGBColorSpace; t.generateMipmaps = false; t.minFilter = THREE.LinearFilter; texToh[n] = t; texturasHibrido(); })
     .catch(() => { cargadas++; })),   /* si falta una vista se usa la de frente */
   textura("../temas/assets/marca/toh-saludo.webp").then((t) => { t.colorSpace = THREE.SRGBColorSpace; t.generateMipmaps = false; t.minFilter = THREE.LinearFilter; texToh.saludo = t; }),
 ]).then(() => { estadoCarga.textContent = "Listo."; botonEntrar.disabled = false; botonEntrar.focus(); })
@@ -764,6 +768,7 @@ botonEntrar.addEventListener("click", () => {
 });
 if (URL_PARAMS.has("sininicio")) { document.getElementById("inicio").hidden = true; }
 if (URL_PARAMS.has("poligonos")) setTimeout(() => ponerPoligonos(true), 0);
+if (["2d", "3d", "3dh"].includes(URL_PARAMS.get("tohestilo"))) ponerEstiloToh(URL_PARAMS.get("tohestilo"));
 if (URL_PARAMS.get("toh")) { const [x, z, ang] = URL_PARAMS.get("toh").split(",").map(Number); ESCENA.inicioToh.x = x; ESCENA.inicioToh.z = z; toh.position.set(x, 0, z); if (!isNaN(ang)) orbita.angulo = ang; }
 const selectorMapa = document.getElementById("selector-mapa");
 selectorMapa.value = MAPA;
@@ -777,7 +782,7 @@ if (ESCENA.textoLetrero) {
   dlg.querySelector("ul").innerHTML = tl.puntos.map((x) => `<li>${x}</li>`).join("");
 }
 if (ESCENA.agua && !mapa3D) {   /* mapa bajo el agua: nadar, snorkel y burbujas */
-  estado.nadando = true; burbujas.visible = true; toh3d.ponerSnorkel(true); ponerEstiloToh("3d");
+  estado.nadando = true; burbujas.visible = true; toh3d.ponerSnorkel(true); tohHibrido.ponerSnorkel(true); ponerEstiloToh("3dh");
   document.getElementById("saltar").textContent = "⤒ Subir";
   const bajar = document.createElement("button"); bajar.type = "button"; bajar.textContent = "⤓ Bajar";
   bajar.addEventListener("pointerdown", () => { bajarBoton = true; }); ["pointerup", "pointerleave"].forEach((ev) => bajar.addEventListener(ev, () => { bajarBoton = false; }));
@@ -810,6 +815,7 @@ function bucle() {
     tQuieto = t;
   }
   toh3d.actualizar(t, dt, caminando ? mov : null, !estado.enSuelo, animar, estado.nadando);
+  if (estiloToh === "3dh") tohHibrido.actualizar(t, dt, caminando ? mov : null, !estado.enSuelo, animar, estado.nadando);
   if (estado.nadando && animar) moverBurbujas(dt, t);
   if (estiloToh === "2d") {
     if (!caminando && t - tQuieto > 2.5) ponerTextura("saludo");

@@ -290,7 +290,8 @@ function construirMalla() {
     const el = (0.5 - (j + 1) / FILAS) * 180; if (el > 25 && Math.min(z[a], z[b], z[c], z[d]) > 12) continue;
     const zonasCelda = [zn[a], zn[b], zn[c], zn[d]];
     const g = zonasCelda.includes(ZONA.pared) ? "pared" : zonasCelda.filter((x) => x === ZONA.caminable).length >= 2 ? "caminable" : "escena";
-    grupos[g].push(a, c, b, b, c, d);
+    if (Math.abs(Math.log(z[b] / z[c])) <= Math.abs(Math.log(z[a] / z[d]))) grupos[g].push(a, c, b, b, c, d);   /* diagonal que sigue la forma */
+    else grupos[g].push(a, c, d, a, d, b);
   }
   return { pos, grupos };
 }
