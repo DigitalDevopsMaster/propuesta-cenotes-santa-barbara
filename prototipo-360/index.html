@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<title>Prototipo · Recorrido 360 con Toh</title>
+<title>Prototipo · Recorrido 360 con Toh (v2)</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Chewy&family=Lilita+One&family=Nunito+Sans:opsz,wght@6..12,400;6..12,700;6..12,800&display=swap" rel="stylesheet">
@@ -16,44 +16,60 @@
   #escena { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
   #escena:active { cursor: grabbing; }
 
+  /* Pantalla de inicio */
+  .inicio {
+    position: fixed; inset: 0; z-index: 30; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 1.25rem; padding: 1.5rem; text-align: center;
+    background: radial-gradient(120% 90% at 50% 30%, color-mix(in srgb, var(--marca-verde-profundo) 80%, var(--marca-azul-agua)) 0%, var(--marca-verde-profundo) 70%);
+    color: var(--marca-marfil);
+  }
+  .inicio[hidden] { display: none; }
+  .inicio img.logo { width: min(340px, 80vw); }
+  .inicio .toh { width: 150px; animation: flotar 3s ease-in-out infinite; }
+  @keyframes flotar { 50% { transform: translateY(-8px); } }
+  @media (prefers-reduced-motion: reduce) { .inicio .toh { animation: none; } }
+  .inicio h1 { font-family: var(--fuente-titulo-expresivo); font-size: clamp(2rem, 6vw, 3.2rem); color: var(--marca-marfil); }
+  .inicio p { max-width: 46ch; color: color-mix(in srgb, var(--marca-marfil) 85%, var(--marca-verde-profundo)); }
+  .inicio .audifonos { font-weight: 800; }
+  .inicio .boton { font-size: 1.25rem; min-height: 3.75rem; padding: 1rem 2.4rem; }
+  .inicio .estado-carga { font-size: .9rem; }
+
   .panel {
-    position: fixed; top: 1rem; left: 1rem; z-index: 10; width: min(360px, calc(100% - 2rem));
-    display: flex; flex-direction: column; gap: .75rem; padding: 1rem 1.1rem;
+    position: fixed; top: 1rem; left: 1rem; z-index: 10; width: min(360px, calc(100% - 2rem)); max-height: calc(100% - 2rem); overflow: auto;
+    display: flex; flex-direction: column; gap: .7rem; padding: 1rem 1.1rem;
     background: var(--color-velo-fuerte); color: var(--color-texto); border: var(--borde-ancho) solid var(--color-borde-suave);
     border-radius: 1rem; backdrop-filter: blur(8px);
   }
-  .panel h1 { font-family: var(--fuente-titulo); font-size: 1.35rem; }
-  .panel p { font-size: .9rem; color: var(--color-texto-suave); line-height: 1.45; }
-  .modos { display: flex; flex-direction: column; gap: .4rem; }
+  .panel__cabeza { display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
+  .panel h2 { font-family: var(--fuente-titulo); font-size: 1.3rem; }
+  .panel__plegar { background: transparent; border: var(--borde-ancho) solid var(--color-borde); color: var(--color-texto); border-radius: .5rem; padding: .2rem .6rem; font-weight: 800; }
+  .panel.plegado .panel__cuerpo { display: none; }
+  .panel__cuerpo { display: flex; flex-direction: column; gap: .7rem; }
+  .panel p { font-size: .88rem; color: var(--color-texto-suave); line-height: 1.45; }
+  .modos { display: flex; flex-direction: column; gap: .35rem; }
   .modos button {
-    display: flex; flex-direction: column; align-items: flex-start; gap: .1rem; text-align: left;
-    padding: .6rem .8rem; border-radius: .7rem; border: 2px solid var(--color-borde-suave);
+    display: flex; flex-direction: column; align-items: flex-start; gap: .05rem; text-align: left;
+    padding: .5rem .75rem; border-radius: .7rem; border: 2px solid var(--color-borde-suave);
     background: transparent; color: var(--color-texto);
   }
-  .modos button strong { font-size: .95rem; }
-  .modos button span { font-size: .8rem; color: var(--color-texto-suave); }
+  .modos button strong { font-size: .92rem; }
+  .modos button span { font-size: .78rem; color: var(--color-texto-suave); }
   .modos button[aria-pressed="true"] { border-color: var(--color-cta-fondo); background: var(--color-superficie-alta); }
-  .ajuste { display: flex; flex-direction: column; gap: .25rem; font-size: .85rem; font-weight: 700; }
-  .ajuste input { width: 100%; accent-color: var(--marca-naranja-toh); }
-  .panel details summary { cursor: pointer; font-weight: 800; font-size: .9rem; }
-  .panel details[open] summary { margin-bottom: .5rem; }
-  .ayuda { font-size: .82rem; color: var(--color-texto-suave); display: flex; flex-direction: column; gap: .2rem; }
+  .interruptores { display: flex; flex-wrap: wrap; gap: .4rem; }
+  .interruptores button { flex: 1 1 auto; min-height: 2.5rem; border-radius: 999px; border: 2px solid var(--color-borde-suave); background: transparent; color: var(--color-texto); font-weight: 800; font-size: .85rem; padding: 0 .8rem; }
+  .interruptores button[aria-pressed="true"] { border-color: var(--color-cta-fondo); }
+  .ayuda { font-size: .8rem; color: var(--color-texto-suave); display: flex; flex-direction: column; gap: .15rem; }
   .ayuda kbd { font-family: inherit; font-weight: 800; padding: 0 .35rem; border-radius: .3rem; border: 1px solid var(--color-borde); }
-  .credito { font-size: .75rem !important; }
+  .credito { font-size: .72rem !important; }
   .volver { font-size: .85rem; font-weight: 800; }
-  @media (max-width: 640px) {
-    .panel { top: auto; bottom: .75rem; left: .75rem; max-height: 46vh; overflow: auto; }
-  }
+  @media (max-width: 640px) { .panel { top: auto; bottom: .75rem; left: .75rem; max-height: 50vh; } }
 
-  .aviso-accion {
-    position: fixed; left: 50%; bottom: 1.5rem; transform: translateX(-50%); z-index: 11;
-    display: flex; align-items: center; gap: .6rem;
-  }
+  .aviso-accion { position: fixed; left: 50%; bottom: 1.5rem; transform: translateX(-50%); z-index: 11; }
   .aviso-accion[hidden] { display: none; }
   @media (max-width: 640px) { .aviso-accion { bottom: auto; top: 1rem; } }
 
   .globo-toh {
-    position: fixed; z-index: 9; pointer-events: none; max-width: 230px; transform: translate(-50%, -100%);
+    position: fixed; z-index: 9; pointer-events: none; max-width: 240px; transform: translate(-50%, -100%);
     background: var(--marca-marfil); color: var(--marca-verde-profundo); border: 3px solid var(--marca-naranja-toh);
     border-radius: 1rem; padding: .55rem .8rem; font-weight: 700; font-size: .9rem; line-height: 1.35;
   }
@@ -67,252 +83,404 @@
   dialog.info h2 { font-family: var(--fuente-titulo); font-size: 1.6rem; margin-bottom: .6rem; }
   dialog.info p { color: var(--color-texto-suave); margin-bottom: .8rem; }
   dialog.info ul { margin: 0 0 1rem 1.1rem; display: flex; flex-direction: column; gap: .3rem; }
-  .cargando { position: fixed; inset: 0; z-index: 20; display: flex; align-items: center; justify-content: center; background: var(--color-fondo); font-weight: 800; }
-  .cargando[hidden] { display: none; }
 </style>
 </head>
 <body>
-<canvas id="escena" aria-label="Escena 3D del recorrido. Toh camina por la orilla del cenote." role="img"></canvas>
-<div class="cargando" id="cargando">Cargando escena 360…</div>
+<canvas id="escena" aria-label="Escena 3D del recorrido. Toh camina por la orilla de un cenote con cascada." role="img" tabindex="0"></canvas>
 
-<aside class="panel" aria-label="Controles del prototipo">
-  <h1>Recorrido 360 con Toh</h1>
-  <p>Prototipo técnico. Compara cómo se ve Toh caminando con cada técnica.</p>
-  <div class="modos" role="group" aria-label="Técnica de la escena">
-    <button type="button" data-modo-escena="proyeccion" aria-pressed="true"><strong>Forma del cenote</strong><span>La foto 360 proyectada sobre piso, paredes y techo.</span></button>
-    <button type="button" data-modo-escena="skybox" aria-pressed="false"><strong>Skybox clásico</strong><span>La foto pegada en una esfera, como en los juegos antiguos.</span></button>
+<!-- Pantalla de inicio: el toque aquí habilita el sonido -->
+<section class="inicio" id="inicio" aria-labelledby="inicio-titulo">
+  <img class="logo" src="../temas/assets/marca/logo-sobre-oscuro.webp" alt="Cenotes Santa Bárbara" width="670" height="194">
+  <img class="toh" src="../temas/assets/marca/toh-saludo.webp" alt="">
+  <h1 id="inicio-titulo">Recorrido con Toh</h1>
+  <p class="audifonos">🎧 Usa audífonos para escuchar de dónde viene cada sonido.</p>
+  <p class="estado-carga" id="estado-carga" role="status">Cargando escena…</p>
+  <button type="button" class="boton boton--cta" id="entrar" disabled>Toca para entrar</button>
+</section>
+
+<aside class="panel" id="panel" aria-label="Controles del prototipo">
+  <div class="panel__cabeza">
+    <h2>Prototipo v2</h2>
+    <button type="button" class="panel__plegar" id="plegar" aria-expanded="true" aria-controls="panel-cuerpo">Ocultar</button>
   </div>
-  <details>
-    <summary>Ajustar la forma</summary>
-    <label class="ajuste">Radio de las paredes: <output id="v-radio">14 m</output><input type="range" id="radio" min="6" max="40" step="1" value="14"></label>
-    <label class="ajuste">Altura de la cámara 360: <output id="v-altura">1.6 m</output><input type="range" id="altura" min="0.8" max="3" step="0.1" value="1.6"></label>
-  </details>
-  <div class="ayuda">
-    <span><kbd>W A S D</kbd> o flechas: caminar</span>
-    <span>Toca o haz clic en el piso: ir ahí</span>
-    <span>Arrastra: girar la cámara · Rueda: acercar</span>
-    <span><kbd>E</kbd> o toca el letrero: leer</span>
+  <div class="panel__cuerpo" id="panel-cuerpo">
+    <div class="modos" role="group" aria-label="Técnica de la escena">
+      <button type="button" data-modo-escena="profundidad" aria-pressed="true"><strong>Con profundidad (v2)</strong><span>La foto deformada con su mapa de profundidad + skybox para el cielo.</span></button>
+      <button type="button" data-modo-escena="proyeccion" aria-pressed="false"><strong>Forma simple (v1)</strong><span>Piso, cilindro y techo.</span></button>
+      <button type="button" data-modo-escena="esfera" aria-pressed="false"><strong>Esfera fija</strong><span>Te acercas a la esfera y se deforma.</span></button>
+      <button type="button" data-modo-escena="skybox" aria-pressed="false"><strong>Skybox clásico</strong><span>Sigue a la cámara: nunca se deforma, nunca te acercas.</span></button>
+    </div>
+    <div class="interruptores">
+      <button type="button" id="sonido" aria-pressed="true">🔊 Sonido</button>
+      <button type="button" id="animacion" aria-pressed="true">⏸ Pausar animación</button>
+    </div>
+    <div class="ayuda">
+      <span><kbd>W A S D</kbd> o flechas: caminar</span>
+      <span>Toca o haz clic en el piso: ir ahí</span>
+      <span>Arrastra: girar · Rueda: acercar</span>
+      <span><kbd>E</kbd> o toca el letrero: leer</span>
+    </div>
+    <p class="credito">Foto 360 de prueba: “Blue Grotto”, Greg Zaal · Poly Haven (CC0). Profundidad: Depth Anything V2 Small (Apache 2.0). Cascada animada y sonidos son provisionales, generados en el navegador.</p>
+    <a class="volver" href="../temas/">← Volver a las maquetas</a>
   </div>
-  <p class="credito">Foto 360 de prueba: “Blue Grotto” de Greg Zaal, Poly Haven (CC0). Se reemplaza por la foto 360 de Pool Cocom.</p>
-  <a class="volver" href="../temas/">← Volver a las maquetas</a>
 </aside>
 
-<div class="aviso-accion" id="aviso-accion" hidden>
-  <button type="button" class="boton boton--cta" id="leer">Leer el letrero</button>
-</div>
+<div class="aviso-accion" id="aviso-accion" hidden><button type="button" class="boton boton--cta" id="leer">Leer el letrero</button></div>
 <div class="globo-toh" id="globo" hidden></div>
 
 <dialog class="info" id="dialogo" aria-labelledby="dialogo-titulo">
   <h2 id="dialogo-titulo">Cenote Pool Cocom</h2>
   <p>Cenote abierto rodeado de selva, con cascadas, mirador y elevador de acceso. Profundidad aproximada de 15 metros.</p>
-  <ul>
-    <li>Chaleco salvavidas obligatorio</li>
-    <li>Ducha antes de entrar al agua</li>
-    <li>No se permiten clavados</li>
-  </ul>
+  <ul><li>Chaleco salvavidas obligatorio</li><li>Ducha antes de entrar al agua</li><li>No se permiten clavados</li></ul>
   <form method="dialog"><button class="boton boton--cta" value="cerrar">Seguir explorando</button></form>
 </dialog>
 
+<script>
+/* ?depurar: copia errores y advertencias a la página (para pruebas automáticas) */
+if (/[?&]depurar/.test(location.search)) {
+  const salida = []; const guardar = (tipo) => (...a) => { salida.push(tipo + ": " + a.map(String).join(" ").slice(0, 600));
+    document.documentElement.dataset.errores = salida.length; const pre = document.getElementById("depurar") || Object.assign(document.body.appendChild(document.createElement("pre")), { id: "depurar" }); pre.textContent = salida.join("\n"); };
+  console.error = guardar("ERROR"); console.warn = guardar("WARN");
+  addEventListener("error", (e) => guardar("EXCEPCION")(e.message));
+}
+</script>
 <script type="importmap">
-{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js" } }
+{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }
 </script>
 <script type="module">
 import * as THREE from "three";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+
+/* ================= Configuración de la escena =================
+   En el producto esto vendrá de un archivo por escena (JSON). */
+const ESCENA = {
+  panorama: "assets/panorama-prueba.jpg",
+  modelo: "assets/escena-prueba.glb",   /* generado con herramientas/modelo360.py */
+  alturaCamara: 1.6,
+  cascada: { u0: 0.343, v0: 0.455, u1: 0.37, v1: 0.585, distancia: 9.2 },  // región de la foto con la cascada
+  arroyo: { u: 0.83, v: 0.22, distancia: 4.0 },
+  letrero: { x: -3.2, z: -4.4 },
+  inicioToh: { x: -1.6, z: -1.2 },
+  anguloInicial: 0.94,
+  limiteCaminar: { profundidad: 5.0, proyeccion: 10, esfera: 10, skybox: 10 },
+};
+const URL_PARAMS = new URLSearchParams(location.search);
 
 const lienzo = document.getElementById("escena");
 const renderer = new THREE.WebGLRenderer({ canvas: lienzo, antialias: true });
-renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 const escena = new THREE.Scene();
-const camara = new THREE.PerspectiveCamera(70, 1, 0.05, 2000);
-const reducirMov = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const camara = new THREE.PerspectiveCamera(70, 1, 0.05, 3000);
+const reducirMov = matchMedia("(prefers-reduced-motion: reduce)").matches;
+let animar = !reducirMov;
 
-/* ---------- Parámetros ---------- */
-const P = { radio: 14, alto: 26, alturaCamara: 1.6, limite: 10 };
-
-/* ---------- Material que proyecta la foto 360 desde el punto de captura ---------- */
-const uniforms = { panorama: { value: null }, centro: { value: new THREE.Vector3(0, P.alturaCamara, 0) } };
-const materialProyectado = new THREE.ShaderMaterial({
-  uniforms,
-  side: THREE.DoubleSide,
-  vertexShader: `varying vec3 vMundo;
-    void main(){ vec4 m = modelMatrix * vec4(position,1.0); vMundo = m.xyz; gl_Position = projectionMatrix * viewMatrix * m; }`,
-  fragmentShader: `uniform sampler2D panorama; uniform vec3 centro; varying vec3 vMundo;
-    const float PI = 3.141592653589793;
-    void main(){
-      vec3 d = normalize(vMundo - centro);
-      float u = 0.5 + atan(d.x, -d.z) / (2.0*PI);
-      float v = 0.5 + asin(clamp(d.y,-1.0,1.0)) / PI;
-      gl_FragColor = texture2D(panorama, vec2(u, v));
+/* ================= Shaders compartidos ================= */
+const GLSL_COMUN = `
+  const float PI = 3.141592653589793;
+  vec2 uvDe(vec3 d){ return vec2(0.5 + atan(d.x, -d.z) / (2.0*PI), 0.5 + asin(clamp(d.y,-1.0,1.0)) / PI); }
+`;
+const GLSL_MUESTREO = `
+  uniform sampler2D panorama; uniform float tiempo; uniform vec4 cascada;
+  uniform sampler2D videoCascada; uniform float usarVideo;
+  float luminancia(vec3 c){ return dot(c, vec3(0.299,0.587,0.114)); }
+  /* The panorama is uploaded as plain RGBA8 (mipmaps work on every GPU) and decoded from sRGB here */
+  vec4 desdeSRGB(vec4 c){ return vec4(mix(c.rgb / 12.92, pow((c.rgb + 0.055) / 1.055, vec3(2.4)), step(0.04045, c.rgb)), c.a); }
+  vec4 muestrear(vec3 d){
+    vec2 uv = uvDe(normalize(d));
+    vec2 dx = dFdx(uv), dy = dFdy(uv);
+    /* seam fix: avoid a mipmap line where the panorama wraps around */
+    float u2 = fract(uv.x + 0.5);
+    float dx2 = dFdx(u2), dy2 = dFdy(u2);
+    if (abs(dx2) + abs(dy2) < abs(dx.x) + abs(dy.x)) { dx.x = dx2; dy.x = dy2; }
+    vec4 col = textureGrad(panorama, uv, dx, dy);
+    col = desdeSRGB(col);
+    vec2 local = (uv - cascada.xy) / (cascada.zw - cascada.xy);
+    if (local.x > 0.0 && local.x < 1.0 && local.y > 0.0 && local.y < 1.0) {
+      float borde = smoothstep(0.0,0.3,local.x) * smoothstep(1.0,0.7,local.x) * smoothstep(0.0,0.12,local.y) * smoothstep(1.0,0.88,local.y);
+      if (usarVideo > 0.5) {
+        col = mix(col, texture(videoCascada, local), borde);
+      } else {
+        /* Efecto provisional de agua que cae. Se reemplaza por el video de animacionAi. */
+        float agua = smoothstep(0.42, 0.7, luminancia(col.rgb));
+        float desliz = sin(local.y * 38.0 + tiempo * 9.0 + sin(local.x * 60.0) * 1.5) * 0.5 + 0.5;
+        float vetas = smoothstep(0.35, 1.0, sin(local.x * 140.0 + sin(local.y * 9.0 + tiempo * 2.0) * 3.0) * 0.5 + 0.5);
+        vec4 corrida = desdeSRGB(textureGrad(panorama, uv + vec2(0.0, -fract(tiempo * 0.35) * 0.002), dx, dy));
+        vec3 efecto = corrida.rgb + vec3(0.22) * desliz * vetas;
+        col.rgb = mix(col.rgb, efecto, borde * agua);
+      }
+    }
+    return col;
+  }
+`;
+const uniformsComunes = {
+  panorama: { value: null }, tiempo: { value: 0 },
+  cascada: { value: new THREE.Vector4(ESCENA.cascada.u0, ESCENA.cascada.v0, ESCENA.cascada.u1, ESCENA.cascada.v1) },
+  videoCascada: { value: null }, usarVideo: { value: 0 },
+};
+function materialProyectado(centro, extra = {}) {
+  return new THREE.ShaderMaterial({
+    uniforms: { ...uniformsComunes, centro: { value: centro } },
+    side: extra.side ?? THREE.DoubleSide, depthWrite: extra.depthWrite ?? true,
+    vertexShader: `varying vec3 vMundo; void main(){ vec4 m = modelMatrix * vec4(position,1.0); vMundo = m.xyz; gl_Position = projectionMatrix * viewMatrix * m; }`,
+    fragmentShader: GLSL_COMUN + GLSL_MUESTREO + `uniform vec3 centro; varying vec3 vMundo;
+      void main(){ gl_FragColor = muestrear(vMundo - centro);
       #include <colorspace_fragment>
-    }`
-});
-
-/* Geometría aproximada del lugar: piso, pared cilíndrica y techo */
-const grupoProyeccion = new THREE.Group();
-let piso, pared, techo;
-function construirForma() {
-  grupoProyeccion.clear();
-  piso = new THREE.Mesh(new THREE.CircleGeometry(P.radio, 96), materialProyectado);
-  piso.rotation.x = -Math.PI / 2;
-  pared = new THREE.Mesh(new THREE.CylinderGeometry(P.radio, P.radio, P.alto, 128, 1, true), materialProyectado);
-  pared.position.y = P.alto / 2;
-  techo = new THREE.Mesh(new THREE.CircleGeometry(P.radio, 96), materialProyectado);
-  techo.rotation.x = Math.PI / 2; techo.position.y = P.alto;
-  grupoProyeccion.add(piso, pared, techo);
+      }`,
+  });
 }
-construirForma();
-escena.add(grupoProyeccion);
+const centroCaptura = new THREE.Vector3(0, ESCENA.alturaCamara, 0);
 
-/* Skybox clásico: esfera enorme que sigue a la cámara */
-/* Skybox clásico: misma lectura de la foto, pero proyectada desde la cámara (sin profundidad) */
-const uniformsSky = { panorama: uniforms.panorama, centro: { value: new THREE.Vector3() } };
-const materialSkybox = new THREE.ShaderMaterial({ uniforms: uniformsSky, side: THREE.BackSide, depthWrite: false,
-  vertexShader: materialProyectado.vertexShader, fragmentShader: materialProyectado.fragmentShader });
-const skybox = new THREE.Mesh(new THREE.SphereGeometry(800, 64, 32), materialSkybox);
-skybox.renderOrder = -1;
-skybox.visible = false;
-escena.add(skybox);
-const pisoInvisible = new THREE.Mesh(new THREE.CircleGeometry(P.radio, 64), new THREE.MeshBasicMaterial({ visible: false }));
-pisoInvisible.rotation.x = -Math.PI / 2;
-escena.add(pisoInvisible);
+/* ---------- 1) Con profundidad: modelo low poly generado desde el mapa de profundidad ---------- */
+const mallaProfundidad = new THREE.Group();   /* el GLB se agrega aquí al cargar */
+const materialModelo = materialProyectado(centroCaptura);
 
-/* ---------- Toh ---------- */
-const cargador = new THREE.TextureLoader();
-const toh = new THREE.Group();
-escena.add(toh);
-let spriteToh;
-const sombra = new THREE.Mesh(new THREE.CircleGeometry(0.45, 32), new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.35 }));
-sombra.rotation.x = -Math.PI / 2; sombra.position.y = 0.02;
-toh.add(sombra);
-toh.position.set(-2.0, 0, -1.5);
+/* ---------- 2) Forma simple (v1) ---------- */
+const matV1 = materialProyectado(centroCaptura);
+const grupoV1 = new THREE.Group();
+{ const R = 14, H = 26;
+  const piso = new THREE.Mesh(new THREE.CircleGeometry(R, 96), matV1); piso.rotation.x = -Math.PI / 2;
+  const pared = new THREE.Mesh(new THREE.CylinderGeometry(R, R, H, 128, 1, true), matV1); pared.position.y = H / 2;
+  const techo = new THREE.Mesh(new THREE.CircleGeometry(R, 96), matV1); techo.rotation.x = Math.PI / 2; techo.position.y = H;
+  grupoV1.add(piso, pared, techo); }
 
-/* ---------- Letrero interactivo ---------- */
+/* ---------- 3) Esfera fija ---------- */
+const esferaFija = new THREE.Mesh(new THREE.SphereGeometry(12, 128, 64), materialProyectado(centroCaptura, { side: THREE.BackSide }));
+esferaFija.position.copy(centroCaptura);
+
+/* ---------- 4) Skybox: sigue a la cámara ---------- */
+const centroSky = new THREE.Vector3();
+const skybox = new THREE.Mesh(new THREE.SphereGeometry(1500, 64, 32), materialProyectado(centroSky, { side: THREE.BackSide, depthWrite: false }));
+skybox.renderOrder = -1; skybox.frustumCulled = false;
+
+escena.add(skybox, mallaProfundidad, grupoV1, esferaFija);
+const pisoClic = new THREE.Mesh(new THREE.CircleGeometry(40, 32), new THREE.MeshBasicMaterial({ visible: false }));
+pisoClic.rotation.x = -Math.PI / 2; escena.add(pisoClic);
+
+/* ================= Toh ================= */
+const toh = new THREE.Group(); escena.add(toh);
+toh.position.set(ESCENA.inicioToh.x, 0, ESCENA.inicioToh.z);
+const sombra = new THREE.Mesh(new THREE.CircleGeometry(0.42, 32), new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.35, depthWrite: false }));
+sombra.rotation.x = -Math.PI / 2; sombra.position.y = 0.02; toh.add(sombra);
+const texToh = {};
+const spriteToh = new THREE.Sprite(new THREE.SpriteMaterial({ transparent: true }));
+spriteToh.center.set(0.5, 0); toh.add(spriteToh);
+function ponerTextura(nombre) {
+  const t = texToh[nombre]; if (!t || spriteToh.material.map === t) return;
+  spriteToh.material.map = t; spriteToh.material.needsUpdate = true;
+  const alto = 1.1; spriteToh.scale.set(alto * t.image.width / t.image.height, alto, 1);
+}
+
+/* ================= Letrero ================= */
+const css = getComputedStyle(document.documentElement);
+const colorMarca = (v) => css.getPropertyValue(v).trim();
 function texturaLetrero() {
-  const c = document.createElement("canvas"); c.width = 512; c.height = 320;
-  const g = c.getContext("2d");
-  const css = getComputedStyle(document.documentElement);
-  g.fillStyle = css.getPropertyValue("--marca-cafe-madera").trim(); g.fillRect(0, 0, 512, 320);
-  g.strokeStyle = css.getPropertyValue("--marca-verde-profundo").trim(); g.lineWidth = 18; g.strokeRect(9, 9, 494, 302);
-  g.fillStyle = css.getPropertyValue("--marca-marfil").trim();
-  g.font = "64px 'Lilita One', sans-serif"; g.textAlign = "center"; g.fillText("Pool Cocom", 256, 140);
+  const c = document.createElement("canvas"); c.width = 512; c.height = 320; const g = c.getContext("2d");
+  g.fillStyle = colorMarca("--marca-cafe-madera"); g.fillRect(0, 0, 512, 320);
+  g.strokeStyle = colorMarca("--marca-verde-profundo"); g.lineWidth = 18; g.strokeRect(9, 9, 494, 302);
+  g.fillStyle = colorMarca("--marca-marfil"); g.textAlign = "center";
+  g.font = "64px 'Lilita One', sans-serif"; g.fillText("Pool Cocom", 256, 140);
   g.font = "bold 34px 'Nunito Sans', sans-serif"; g.fillText("Toca para leer", 256, 220);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
 }
 const letrero = new THREE.Group();
 const tablero = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 1), new THREE.MeshBasicMaterial({ side: THREE.DoubleSide }));
 tablero.position.y = 1.5;
-const poste = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 1.1, 12), new THREE.MeshBasicMaterial({ color: new THREE.Color(getComputedStyle(document.documentElement).getPropertyValue("--marca-cafe-madera").trim()) }));
+const poste = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 1.1, 12), new THREE.MeshBasicMaterial({ color: new THREE.Color(colorMarca("--marca-cafe-madera")) }));
 poste.position.y = 0.55;
-letrero.add(tablero, poste);
-letrero.position.set(-3.7, 0, -5.2);
-letrero.lookAt(0, 0, 0);
+letrero.add(tablero, poste); letrero.position.set(ESCENA.letrero.x, 0, ESCENA.letrero.z); letrero.lookAt(0, 0, 0);
 escena.add(letrero);
 document.fonts.ready.then(() => { tablero.material.map = texturaLetrero(); tablero.material.needsUpdate = true; });
 
-/* ---------- Carga ---------- */
-cargador.load("assets/panorama-prueba.jpg", (tex) => {
-  tex.colorSpace = THREE.SRGBColorSpace;
-  tex.wrapS = THREE.RepeatWrapping;
-  tex.generateMipmaps = false; tex.minFilter = THREE.LinearFilter; /* evita la línea de unión */
-  uniforms.panorama.value = tex;
-  document.getElementById("cargando").hidden = true;
-  decir("¡Hola! Soy Toh. Camina conmigo por la orilla.", 4000);
-});
-cargador.load("assets/toh-frente.webp", (tex) => {
-  tex.colorSpace = THREE.SRGBColorSpace;
-  spriteToh = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true }));
-  const alto = 1.1; spriteToh.scale.set(alto * tex.image.width / tex.image.height, alto, 1);
-  spriteToh.center.set(0.5, 0);
-  toh.add(spriteToh);
-});
+/* ================= Carga ================= */
+const estadoCarga = document.getElementById("estado-carga");
+const botonEntrar = document.getElementById("entrar");
+/* Carga con fetch + createImageBitmap: decodifica fuera del hilo principal, no depende de <img>
+   y permite pedir los bytes del mapa de profundidad sin conversión de color. */
+let cargadas = 0;
+const TOTAL = 4;
+async function textura(url, { datos = false } = {}) {
+  const r = await fetch(url);
+  if (!r.ok) throw new Error(url + " → " + r.status);
+  const bmp = await createImageBitmap(await r.blob(), { imageOrientation: "flipY", premultiplyAlpha: "none", colorSpaceConversion: datos ? "none" : "default" });
+  const t = new THREE.Texture(bmp); t.flipY = false; t.needsUpdate = true;
+  cargadas++; estadoCarga.textContent = `Cargando escena… ${Math.round(100 * cargadas / TOTAL)}%`;
+  return t;
+}
+/* Mipmaps generados aquí (versiones reducidas listas): evita gl.generateMipmap, que falla en algunas GPU */
+async function mipmapsDe(bmp) {
+  const niveles = [bmp]; let w = bmp.width, h = bmp.height;
+  while (w > 1 || h > 1) {
+    w = Math.max(1, w >> 1); h = Math.max(1, h >> 1);
+    niveles.push(await createImageBitmap(bmp, { resizeWidth: w, resizeHeight: h, resizeQuality: "high", premultiplyAlpha: "none", colorSpaceConversion: "none" }));
+  }
+  return niveles;
+}
+Promise.all([
+  textura(ESCENA.panorama).then(async (t) => {
+    t.colorSpace = THREE.NoColorSpace; /* se decodifica en el shader */ t.wrapS = THREE.RepeatWrapping;
+    t.generateMipmaps = false;
+    t.mipmaps = await mipmapsDe(t.image); t.minFilter = THREE.LinearMipmapLinearFilter; t.needsUpdate = true;
+    t.anisotropy = renderer.capabilities.getMaxAnisotropy();
+    uniformsComunes.panorama.value = t;
+  }),
+  new GLTFLoader().loadAsync(ESCENA.modelo).then((g) => {
+    g.scene.traverse((o) => { if (o.isMesh) { o.material = materialModelo; o.frustumCulled = false; } });
+    mallaProfundidad.add(g.scene);
+    cargadas++; estadoCarga.textContent = `Cargando escena… ${Math.round(100 * cargadas / TOTAL)}%`;
+  }),
+  textura("../temas/assets/marca/toh-frente.webp").then((t) => { t.colorSpace = THREE.SRGBColorSpace; t.generateMipmaps = false; t.minFilter = THREE.LinearFilter; texToh.frente = t; ponerTextura("frente"); }),
+  textura("../temas/assets/marca/toh-saludo.webp").then((t) => { t.colorSpace = THREE.SRGBColorSpace; t.generateMipmaps = false; t.minFilter = THREE.LinearFilter; texToh.saludo = t; }),
+]).then(() => { estadoCarga.textContent = "Listo."; botonEntrar.disabled = false; botonEntrar.focus(); })
+  .catch((e) => { console.error("No se pudo cargar: " + e.message); estadoCarga.textContent = "No se pudo cargar la escena. Recarga la página."; });
 
-/* ---------- Cámara en tercera persona ---------- */
-const orbita = { angulo: 0.94, inclinacion: 0.28, distancia: 4.2 };
-function actualizarCamara() {
-  const objetivo = new THREE.Vector3(toh.position.x, 0.9, toh.position.z);
-  const x = objetivo.x + orbita.distancia * Math.sin(orbita.angulo) * Math.cos(orbita.inclinacion);
-  const z = objetivo.z + orbita.distancia * Math.cos(orbita.angulo) * Math.cos(orbita.inclinacion);
-  const y = objetivo.y + orbita.distancia * Math.sin(orbita.inclinacion);
-  camara.position.set(x, Math.max(0.3, y), z);
-  /* que la cámara no salga de la forma del lugar */
-  const r = Math.hypot(camara.position.x, camara.position.z);
-  if (r > P.radio - 0.3) { camara.position.x *= (P.radio - 0.3) / r; camara.position.z *= (P.radio - 0.3) / r; }
-  camara.lookAt(objetivo);
-  skybox.position.copy(camara.position); uniformsSky.centro.value.copy(camara.position);
+/* Video real de la cascada (opcional): ?video=ruta.mp4 */
+if (URL_PARAMS.get("video")) {
+  const v = Object.assign(document.createElement("video"), { src: URL_PARAMS.get("video"), loop: true, muted: true, playsInline: true, crossOrigin: "anonymous" });
+  v.play().catch(() => {});
+  const tv = new THREE.VideoTexture(v); tv.colorSpace = THREE.SRGBColorSpace;
+  uniformsComunes.videoCascada.value = tv; uniformsComunes.usarVideo.value = 1;
 }
 
-/* ---------- Entrada: teclado, arrastre y toque ---------- */
-const teclas = new Set();
-addEventListener("keydown", (e) => {
-  if (document.getElementById("dialogo").open) return;
-  teclas.add(e.key.toLowerCase());
-  if (e.key.toLowerCase() === "e" && cerca) abrirLetrero();
-});
-addEventListener("keyup", (e) => teclas.delete(e.key.toLowerCase()));
+/* ================= Sonido espacial (provisional, sintetizado) ================= */
+const oyente = new THREE.AudioListener(); camara.add(oyente);
+function direccionDe(u, v) {
+  const th = (u - 0.5) * 2 * Math.PI, el = (v - 0.5) * Math.PI;
+  return new THREE.Vector3(Math.sin(th) * Math.cos(el), Math.sin(el), -Math.cos(th) * Math.cos(el));
+}
+function ruido(ctx, segundos, suavizado) {
+  const n = ctx.sampleRate * segundos, buf = ctx.createBuffer(2, n, ctx.sampleRate);
+  for (let ch = 0; ch < 2; ch++) { const d = buf.getChannelData(ch); let ultimo = 0;
+    for (let i = 0; i < n; i++) { const blanco = Math.random() * 2 - 1; ultimo = (ultimo + suavizado * blanco) / (1 + suavizado); d[i] = ultimo * (1.2 / Math.sqrt(suavizado)); }
+    const f = Math.floor(ctx.sampleRate * 0.25);   // fundido para que el loop no truene
+    for (let i = 0; i < f; i++) { const k = i / f; d[i] = d[i] * k + d[n - f + i] * (1 - k); } }
+  return buf;
+}
+function chirrido(ctx) {
+  const dur = 0.5, n = ctx.sampleRate * dur, buf = ctx.createBuffer(1, n, ctx.sampleRate), d = buf.getChannelData(0);
+  const notas = [[0.00, 0.09, 3100, 4200], [0.14, 0.22, 3600, 4800], [0.28, 0.38, 2900, 3900]];
+  for (const [a, b, f0, f1] of notas) { let fase = 0;
+    for (let i = Math.floor(a * ctx.sampleRate); i < b * ctx.sampleRate; i++) {
+      const k = (i / ctx.sampleRate - a) / (b - a); fase += 2 * Math.PI * (f0 + (f1 - f0) * k) / ctx.sampleRate;
+      d[i] += Math.sin(fase) * Math.sin(Math.PI * k) * 0.5; } }
+  return buf;
+}
+let sonidoListo = false;
+const pajaros = [];
+function iniciarSonido() {
+  if (sonidoListo) return; sonidoListo = true;
+  const ctx = oyente.context; ctx.resume();
+  const fuente = (pos, buffer, volumen, filtros, ref = 2.5) => {
+    const a = new THREE.PositionalAudio(oyente);
+    a.setBuffer(buffer); a.setLoop(true); a.setVolume(volumen); a.setRefDistance(ref); a.setRolloffFactor(1.1);
+    a.panner.panningModel = "HRTF"; if (filtros) a.setFilters(filtros);
+    const ancla = new THREE.Object3D(); ancla.position.copy(pos); ancla.add(a); escena.add(ancla); a.play(); return a;
+  };
+  const filtro = (tipo, frec, q = 0.7) => { const f = ctx.createBiquadFilter(); f.type = tipo; f.frequency.value = frec; f.Q.value = q; return f; };
+  // Cascada: ruido grave y ancho, ubicado en la cascada real de la foto
+  const posCascada = centroCaptura.clone().add(direccionDe((ESCENA.cascada.u0 + ESCENA.cascada.u1) / 2, (ESCENA.cascada.v0 + ESCENA.cascada.v1) / 2).multiplyScalar(ESCENA.cascada.distancia));
+  fuente(posCascada, ruido(ctx, 6, 4), 2.4, [filtro("highpass", 120), filtro("lowpass", 2200)], 3);
+  // Arroyo: más agudo y cercano
+  const posArroyo = centroCaptura.clone().add(direccionDe(ESCENA.arroyo.u, ESCENA.arroyo.v).multiplyScalar(ESCENA.arroyo.distancia));
+  fuente(posArroyo, ruido(ctx, 5, 1), 0.9, [filtro("highpass", 900), filtro("lowpass", 6000)], 1.5);
+  // Viento de fondo, sin posición
+  const viento = new THREE.Audio(oyente); viento.setBuffer(ruido(ctx, 8, 12)); viento.setLoop(true); viento.setVolume(0.25); viento.setFilters([filtro("lowpass", 500)]); viento.play();
+  // Pájaros en las copas de los árboles
+  const canto = chirrido(ctx);
+  for (let i = 0; i < 3; i++) {
+    const a = new THREE.PositionalAudio(oyente); a.setBuffer(canto); a.setVolume(0.7); a.setRefDistance(4); a.panner.panningModel = "HRTF";
+    const ancla = new THREE.Object3D(); ancla.add(a); escena.add(ancla); pajaros.push({ a, ancla, proximo: 1 + i * 1.7 });
+  }
+}
+function cantarPajaros(t) {
+  for (const p of pajaros) if (t > p.proximo) {
+    const u = Math.random(), v = 0.66 + Math.random() * 0.12;
+    p.ancla.position.copy(centroCaptura).add(direccionDe(u, v).multiplyScalar(7 + Math.random() * 6));
+    if (p.a.isPlaying) p.a.stop();
+    p.a.setPlaybackRate(0.85 + Math.random() * 0.35); p.a.play();
+    p.proximo = t + 2.5 + Math.random() * 5;
+  }
+}
 
+/* ================= Cámara en tercera persona ================= */
+const orbita = { angulo: ESCENA.anguloInicial, inclinacion: 0.28, distancia: 4.2 };
+let modo = "profundidad";
+function actualizarCamara() {
+  const obj = new THREE.Vector3(toh.position.x, 0.9, toh.position.z);
+  camara.position.set(
+    obj.x + orbita.distancia * Math.sin(orbita.angulo) * Math.cos(orbita.inclinacion),
+    Math.max(0.3, obj.y + orbita.distancia * Math.sin(orbita.inclinacion)),
+    obj.z + orbita.distancia * Math.cos(orbita.angulo) * Math.cos(orbita.inclinacion));
+  const lim = modo === "profundidad" ? 7 : 11, r = Math.hypot(camara.position.x, camara.position.z);
+  if (r > lim) { camara.position.x *= lim / r; camara.position.z *= lim / r; }
+  camara.lookAt(obj);
+  skybox.position.copy(camara.position); centroSky.copy(camara.position);
+}
+
+/* ================= Entrada ================= */
+const teclas = new Set();
+const dialogo = document.getElementById("dialogo");
+addEventListener("keydown", (e) => { if (dialogo.open || !document.getElementById("inicio").hidden) return;
+  teclas.add(e.key.toLowerCase()); if (e.key.toLowerCase() === "e" && cerca) dialogo.showModal(); });
+addEventListener("keyup", (e) => teclas.delete(e.key.toLowerCase()));
 let arrastre = null, destino = null;
 lienzo.addEventListener("pointerdown", (e) => { arrastre = { x: e.clientX, y: e.clientY, movio: false }; lienzo.setPointerCapture(e.pointerId); });
-lienzo.addEventListener("pointermove", (e) => {
-  if (!arrastre) return;
-  const dx = e.clientX - arrastre.x, dy = e.clientY - arrastre.y;
-  if (Math.abs(dx) + Math.abs(dy) > 4) arrastre.movio = true;
-  orbita.angulo -= dx * 0.005;
-  orbita.inclinacion = THREE.MathUtils.clamp(orbita.inclinacion + dy * 0.004, 0.02, 1.2);
-  arrastre.x = e.clientX; arrastre.y = e.clientY;
-});
+lienzo.addEventListener("pointermove", (e) => { if (!arrastre) return;
+  const dx = e.clientX - arrastre.x, dy = e.clientY - arrastre.y; if (Math.abs(dx) + Math.abs(dy) > 4) arrastre.movio = true;
+  orbita.angulo -= dx * 0.005; orbita.inclinacion = THREE.MathUtils.clamp(orbita.inclinacion + dy * 0.004, 0.02, 1.2);
+  arrastre.x = e.clientX; arrastre.y = e.clientY; });
 const ray = new THREE.Raycaster(), puntero = new THREE.Vector2();
 lienzo.addEventListener("pointerup", (e) => {
   if (arrastre && !arrastre.movio) {
-    puntero.set((e.clientX / innerWidth) * 2 - 1, -(e.clientY / innerHeight) * 2 + 1);
-    ray.setFromCamera(puntero, camara);
-    if (ray.intersectObject(tablero).length) { abrirLetrero(); }
-    else {
-      const golpe = ray.intersectObject(pisoInvisible)[0];
-      if (golpe) destino = new THREE.Vector3(golpe.point.x, 0, golpe.point.z);
-    }
+    puntero.set((e.clientX / innerWidth) * 2 - 1, -(e.clientY / innerHeight) * 2 + 1); ray.setFromCamera(puntero, camara);
+    if (ray.intersectObject(tablero).length) dialogo.showModal();
+    else { const g = ray.intersectObject(pisoClic)[0]; if (g) destino = new THREE.Vector3(g.point.x, 0, g.point.z); }
   }
-  arrastre = null;
-});
-lienzo.addEventListener("wheel", (e) => { orbita.distancia = THREE.MathUtils.clamp(orbita.distancia + e.deltaY * 0.004, 1.8, 9); }, { passive: true });
+  arrastre = null; });
+lienzo.addEventListener("wheel", (e) => { orbita.distancia = THREE.MathUtils.clamp(orbita.distancia + e.deltaY * 0.004, 1.8, 8); }, { passive: true });
+document.getElementById("leer").addEventListener("click", () => dialogo.showModal());
 
-/* ---------- Letrero y globo ---------- */
-let cerca = false;
-const avisoAccion = document.getElementById("aviso-accion");
-const dialogo = document.getElementById("dialogo");
-function abrirLetrero() { dialogo.showModal(); }
-document.getElementById("leer").addEventListener("click", abrirLetrero);
-
-const globo = document.getElementById("globo");
-let tGlobo = 0;
+/* ================= Interfaz ================= */
+const globo = document.getElementById("globo"); let tGlobo = 0;
 function decir(texto, ms) { globo.textContent = texto; globo.hidden = false; tGlobo = performance.now() + ms; }
-
-/* ---------- Modos ---------- */
 function ponerModo(m) {
-  grupoProyeccion.visible = m === "proyeccion";
-  skybox.visible = m === "skybox";
+  modo = m;
+  mallaProfundidad.visible = m === "profundidad"; grupoV1.visible = m === "proyeccion"; esferaFija.visible = m === "esfera";
+  skybox.visible = true;
   document.querySelectorAll("[data-modo-escena]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.modoEscena === m)));
-  decir(m === "skybox" ? "Fíjate: al caminar, el fondo no cambia y parezco flotar." : "Ahora el piso y las paredes tienen forma. ¡Camina y compara!", 4500);
+  const lim = ESCENA.limiteCaminar[m], r = Math.hypot(toh.position.x, toh.position.z);
+  if (r > lim) { toh.position.x *= lim / r; toh.position.z *= lim / r; }
+  const frases = { profundidad: "Ahora las rocas tienen volumen. ¡Pasa detrás de ellas!", proyeccion: "Esta es la forma simple de la primera versión.",
+    esfera: "Camina hacia la orilla: verás cómo se estira la esfera.", skybox: "En el skybox el fondo nunca cambia: parezco flotar." };
+  decir(frases[m], 4000);
 }
 document.querySelectorAll("[data-modo-escena]").forEach((b) => b.addEventListener("click", () => ponerModo(b.dataset.modoEscena)));
-const radio = document.getElementById("radio"), altura = document.getElementById("altura");
-radio.addEventListener("input", () => {
-  P.radio = +radio.value; P.limite = Math.max(2, P.radio - 4);
-  document.getElementById("v-radio").textContent = P.radio + " m"; construirForma();
-  pisoInvisible.geometry.dispose(); pisoInvisible.geometry = new THREE.CircleGeometry(P.radio, 64);
-});
-altura.addEventListener("input", () => {
-  P.alturaCamara = +altura.value; uniforms.centro.value.y = P.alturaCamara;
-  document.getElementById("v-altura").textContent = P.alturaCamara.toFixed(1) + " m";
-});
+const bSonido = document.getElementById("sonido");
+bSonido.addEventListener("click", () => { const on = bSonido.getAttribute("aria-pressed") !== "true";
+  bSonido.setAttribute("aria-pressed", String(on)); bSonido.textContent = on ? "🔊 Sonido" : "🔇 Silencio"; oyente.setMasterVolume(on ? 1 : 0); });
+const bAnim = document.getElementById("animacion");
+function ponerAnimacion(on) { animar = on; bAnim.setAttribute("aria-pressed", String(on)); bAnim.textContent = on ? "⏸ Pausar animación" : "▶ Reanudar animación"; }
+bAnim.addEventListener("click", () => ponerAnimacion(!animar));
+ponerAnimacion(animar);
+const panel = document.getElementById("panel"), bPlegar = document.getElementById("plegar");
+bPlegar.addEventListener("click", () => { const p = panel.classList.toggle("plegado"); bPlegar.textContent = p ? "Mostrar" : "Ocultar"; bPlegar.setAttribute("aria-expanded", String(!p)); });
+if (matchMedia("(max-width: 640px)").matches) bPlegar.click();
 
-/* ---------- Bucle ---------- */
+botonEntrar.addEventListener("click", () => {
+  iniciarSonido();
+  document.getElementById("inicio").hidden = true;
+  lienzo.focus();
+  decir("¡Hola! Soy Toh. ¿Escuchas la cascada? Camina hacia ella.", 4500);
+});
+if (URL_PARAMS.has("sininicio")) { document.getElementById("inicio").hidden = true; }
+
+/* ================= Bucle ================= */
+let cerca = false, tQuieto = 0;
+const avisoAccion = document.getElementById("aviso-accion");
 const reloj = new THREE.Clock();
-const velocidad = 2.4;
 function bucle() {
-  const dt = Math.min(reloj.getDelta(), 0.05);
-  const t = reloj.elapsedTime;
-  // dirección según la cámara
+  const dt = Math.min(reloj.getDelta(), 0.05), t = reloj.elapsedTime;
+  if (animar) uniformsComunes.tiempo.value += dt;
   const adelante = new THREE.Vector3(-Math.sin(orbita.angulo), 0, -Math.cos(orbita.angulo));
   const derecha = new THREE.Vector3(-adelante.z, 0, adelante.x);
   const mov = new THREE.Vector3();
@@ -321,43 +489,37 @@ function bucle() {
   if (teclas.has("d") || teclas.has("arrowright")) mov.add(derecha);
   if (teclas.has("a") || teclas.has("arrowleft")) mov.sub(derecha);
   if (mov.lengthSq() > 0) destino = null;
-  if (destino) {
-    const d = destino.clone().sub(toh.position); d.y = 0;
-    if (d.length() < 0.15) destino = null; else mov.copy(d);
-  }
+  if (destino) { const d = destino.clone().sub(toh.position); d.y = 0; if (d.length() < 0.15) destino = null; else mov.copy(d); }
   const caminando = mov.lengthSq() > 0;
   if (caminando) {
-    mov.normalize().multiplyScalar(velocidad * dt);
-    toh.position.add(mov);
-    const r = Math.hypot(toh.position.x, toh.position.z);
-    if (r > P.limite) { toh.position.x *= P.limite / r; toh.position.z *= P.limite / r; destino = null; }
-  }
-  if (spriteToh) {
-    spriteToh.position.y = caminando && !reducirMov ? Math.abs(Math.sin(t * 10)) * 0.12 : 0;
-  }
-  // cercanía al letrero
-  const dist = toh.position.distanceTo(new THREE.Vector3(letrero.position.x, 0, letrero.position.z));
-  const ahoraCerca = dist < 2.2;
-  if (ahoraCerca !== cerca) { cerca = ahoraCerca; avisoAccion.hidden = !cerca; if (cerca) decir("¡Mira, un letrero! Toca para leerlo.", 3000); }
-
+    mov.normalize().multiplyScalar(2.4 * dt); toh.position.add(mov);
+    const lim = ESCENA.limiteCaminar[modo], r = Math.hypot(toh.position.x, toh.position.z);
+    if (r > lim) { toh.position.x *= lim / r; toh.position.z *= lim / r; destino = null; }
+    tQuieto = t; ponerTextura("frente");
+  } else if (t - tQuieto > 2.5) ponerTextura("saludo");
+  spriteToh.position.y = caminando && animar ? Math.abs(Math.sin(t * 10)) * 0.12 : 0;
+  const dist = Math.hypot(toh.position.x - letrero.position.x, toh.position.z - letrero.position.z);
+  const ahora = dist < 2.2;
+  if (ahora !== cerca) { cerca = ahora; avisoAccion.hidden = !cerca; if (cerca) decir("¡Mira, un letrero! Tócalo para leerlo.", 3000); }
+  if (sonidoListo && animar) cantarPajaros(t);
   actualizarCamara();
   renderer.render(escena, camara);
-
-  // globo sobre Toh
   if (!globo.hidden) {
     if (performance.now() > tGlobo) globo.hidden = true;
     const p = new THREE.Vector3(toh.position.x, 1.35, toh.position.z).project(camara);
-    globo.style.left = ((p.x + 1) / 2 * innerWidth) + "px";
-    globo.style.top = ((1 - p.y) / 2 * innerHeight) + "px";
+    globo.style.left = ((p.x + 1) / 2 * innerWidth) + "px"; globo.style.top = ((1 - p.y) / 2 * innerHeight) + "px";
   }
   requestAnimationFrame(bucle);
 }
 function ajustar() { renderer.setSize(innerWidth, innerHeight, false); camara.aspect = innerWidth / innerHeight; camara.updateProjectionMatrix(); }
 addEventListener("resize", ajustar); ajustar();
-P.limite = P.radio - 4;
-const modoInicial = new URLSearchParams(location.search).get("modo");
-if (modoInicial === "skybox") ponerModo("skybox");
+ponerModo(URL_PARAMS.get("modo") || "profundidad");
+globo.hidden = true;
 bucle();
+if (URL_PARAMS.has("depurar")) setTimeout(() => {
+  console.warn("INFO " + JSON.stringify({ llamadas: renderer.info.render.calls, triangulos: renderer.info.render.triangles,
+    panorama: !!uniformsComunes.panorama.value, modelo: mallaProfundidad.children.length > 0 }));
+}, 20000);
 </script>
 </body>
 </html>
