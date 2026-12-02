@@ -97,6 +97,17 @@ section{padding:56px 0;border-bottom:1px solid var(--line)}
 .pasos li::before{content:counter(p);flex:0 0 34px;height:34px;border-radius:50%;background:var(--teal-700);color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center}
 .pasos b{display:block}
 .pasos span{color:var(--ink-2)}
+.subtitulo{font-size:22px;margin-top:40px}
+.respaldos{display:flex;flex-wrap:wrap;gap:16px;margin-top:18px}
+.respaldo{flex:1 1 360px;background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);padding:22px 24px;border-top:5px solid var(--out)}
+.respaldo--incluido{border-top-color:var(--ok)}
+.respaldo h3{margin-top:4px}
+.respaldo__idea{color:var(--ink-2);margin-top:6px}
+.respaldo dl{margin:14px 0 0;display:flex;flex-direction:column;gap:10px}
+.respaldo dl div{display:flex;flex-direction:column;gap:2px;padding-top:10px;border-top:1px solid var(--line)}
+.respaldo dt{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3)}
+.respaldo dd{margin:0}
+.e-out{background:var(--out-50);color:var(--out)}
 footer{padding:32px 0 48px;color:var(--ink-3);font-size:14px}
 footer a{font-weight:600}
 @media print{section{break-inside:avoid;padding:28px 0}.top{padding:32px 0}}
@@ -125,9 +136,9 @@ footer a{font-weight:600}
       <h2>Estamos alineados en lo esencial</h2>
       <p class="lead">Coincidimos en el objetivo que plantea el documento: una web confiable, rápida, accesible, bilingüe y administrable, que convierta la atención de redes en visitas. La mayor parte de lo que propone ya estaba definido en nuestro plan.</p>
       <div class="cifras">
-        <div class="cifra c-ok"><b>11</b><span>Ya estaban en el plan</span><small>Recomendaciones que el proyecto ya cubría.</small></div>
-        <div class="cifra c-new"><b>9</b><span>Las incorporamos</span><small>Ajustes que tomamos de la auditoría.</small></div>
-        <div class="cifra c-out"><b>3</b><span>Requieren alcance propio</span><small>Se cotizan por separado.</small></div>
+        <div class="cifra c-ok"><b>12</b><span>Ya estaban en el plan</span><small>Recomendaciones que el proyecto ya cubría.</small></div>
+        <div class="cifra c-new"><b>7</b><span>Las incorporamos</span><small>Ajustes que tomamos de la auditoría.</small></div>
+        <div class="cifra c-out"><b>4</b><span>Requieren alcance propio</span><small>Se cotizan por separado o son opcionales.</small></div>
         <div class="cifra c-chk"><b>4</b><span>Ya verificadas</span><small>Puntos de la sección 11 que podemos cerrar.</small></div>
       </div>
       <p class="nota"><strong>Alcance aprobado hoy:</strong> sitio web de varias páginas en español e inglés, con administrador, SEO, analítica y accesibilidad. La app de check-in y el sistema de pagos se revisan en aproximadamente tres meses y no forman parte de esta etapa.</p>
@@ -152,12 +163,41 @@ footer a{font-weight:600}
           <tr><td>Accesibilidad WCAG 2.2 AA <span class="ref">Secc. 08</span></td><td>Modo claro, oscuro y alto contraste, control de tamaño de texto, navegación con teclado y compatibilidad con lectores de pantalla. Incluye una herramienta que mide el contraste de todos los colores.</td></tr>
           <tr><td>Rendimiento en celular <span class="ref">Secc. 08</span></td><td>Imágenes optimizadas automáticamente al subirlas y páginas ligeras, con meta de Core Web Vitals en verde.</td></tr>
           <tr><td>Analítica en cuentas del cliente <span class="ref">Secc. 09</span></td><td>Google Analytics y Search Console a nombre del parque, con DigitalDevops como administrador. El administrador del sitio incluye un panel de estadísticas.</td></tr>
+          <tr><td>Eventos de analítica <span class="ref">Secc. 09</span></td><td>Ya estaba prevista la medición de clics en WhatsApp, llamada e indicaciones para llegar. De su propuesta sumamos la medición de vistas por cenote y por paquete, y la nomenclatura de enlaces de redes (UTM).</td></tr>
           <tr><td>Contenido actualizable sin depender del desarrollador <span class="ref">Secc. 06</span></td><td>Administrador para textos, fotos, precios, preguntas frecuentes y reseñas, con vista previa antes de publicar.</td></tr>
-          <tr><td>Seguridad estándar <span class="ref">Secc. 08</span></td><td>Conexión segura (HTTPS), acceso protegido al administrador, actualizaciones y respaldos.</td></tr>
+          <tr><td>Seguridad estándar <span class="ref">Secc. 08</span></td><td>Conexión segura (HTTPS), acceso al administrador con doble factor, sitio de pruebas separado, actualizaciones y respaldo diario automático fuera del servidor, con prueba de restauración. Forma parte de nuestras prácticas estándar de seguridad; en el plan no estaba detallado y agradecemos que la auditoría lo haga explícito.</td></tr>
           <tr><td>Respetar el manual de identidad <span class="ref">Secc. 05</span></td><td>Colores y tipografías tomados del Manual 2026 y centralizados en un solo archivo. Si el diseñador ajusta un color, cambia en todo el sitio.</td></tr>
           <tr><td>Ficha maestra validada antes de publicar <span class="ref">Secc. 06</span></td><td>Cada dato pendiente queda registrado y visible. El sitio no se publica en el dominio definitivo mientras quede alguno sin confirmar.</td></tr>
         </tbody>
       </table>
+      <h3 class="subtitulo">Dos niveles de respaldo</h3>
+      <p class="lead">La auditoría pide respaldos con prueba de restauración. Ofrecemos dos niveles para que el cliente elija cuánta protección quiere:</p>
+      <div class="respaldos">
+        <article class="respaldo respaldo--incluido">
+          <span class="estado e-ok">Incluido</span>
+          <h3>Respaldo estándar</h3>
+          <p class="respaldo__idea">Una copia diaria de todo lo que el parque crea o sube al sitio.</p>
+          <dl>
+            <div><dt>Qué guarda</dt><dd>Base de datos (textos, precios, horarios, reseñas) y las fotos subidas desde el administrador.</dd></div>
+            <div><dt>Cada cuándo</dt><dd>Todos los días, de forma automática, además del botón de respaldo manual.</dd></div>
+            <div><dt>Dónde</dt><dd>En un almacenamiento externo, fuera del servidor. Si el servidor falla, la copia sigue a salvo.</dd></div>
+            <div><dt>Si algo falla</dt><dd>Se instala el sitio en un servidor nuevo y se restaura el contenido. Toma algunas horas.</dd></div>
+            <div><dt>Costo</dt><dd>Sin costo adicional.</dd></div>
+          </dl>
+        </article>
+        <article class="respaldo">
+          <span class="estado e-out">Opcional</span>
+          <h3>Respaldo avanzado</h3>
+          <p class="respaldo__idea">Una imagen completa del servidor, como una fotografía de toda la computadora.</p>
+          <dl>
+            <div><dt>Qué guarda</dt><dd>Todo el servidor: sistema, configuración, sitio y datos.</dd></div>
+            <div><dt>Cada cuándo</dt><dd>Diario o semanal, gestionado por DigitalOcean, el proveedor del servidor.</dd></div>
+            <div><dt>Dónde</dt><dd>En la infraestructura de DigitalOcean.</dd></div>
+            <div><dt>Si algo falla</dt><dd>Se recupera el servidor completo tal como estaba. Toma minutos.</dd></div>
+            <div><dt>Costo</dt><dd>Un porcentaje del costo mensual del servidor, según la tarifa vigente de DigitalOcean. Se cotiza aparte.</dd></div>
+          </dl>
+        </article>
+      </div>
     </div>
   </section>
 
@@ -178,8 +218,6 @@ footer a{font-weight:600}
           <tr><td><span class="estado e-new">En el sitio final</span><br>Estado de cada cenote <span class="ref">H01–H02</span></td><td>Abierto, cerrado o parcial, editable desde el administrador y visible en su ficha.</td></tr>
           <tr><td><span class="estado e-new">En el sitio final</span><br>Horarios, última entrada, avisos y cierres temporales <span class="ref">Secc. 06</span></td><td>Con opción de programar avisos por fecha.</td></tr>
           <tr><td><span class="estado e-new">En el sitio final</span><br>Menú del restaurante en la página <span class="ref">H10</span></td><td>Platillos y precios editables, legibles en celular y por lectores de pantalla.</td></tr>
-          <tr><td><span class="estado e-new">En el sitio final</span><br>Seguridad reforzada del administrador <span class="ref">Secc. 08</span></td><td>Doble factor de acceso, sitio de pruebas separado y respaldo automático diario con prueba de restauración, además del botón de respaldo manual.</td></tr>
-          <tr><td><span class="estado e-new">En el sitio final</span><br>Eventos de analítica <span class="ref">Secc. 09</span></td><td>Clic en WhatsApp, llamada, indicaciones, vista de cenote y de paquete, con la nomenclatura de enlaces de redes que proponen.</td></tr>
           <tr><td><span class="estado e-new">En el sitio final</span><br>Plan de redirecciones del dominio actual <span class="ref">Secc. 07</span></td><td>Ver la sección siguiente.</td></tr>
         </tbody>
       </table>
@@ -221,6 +259,10 @@ footer a{font-weight:600}
           <h3>Reservaciones, cupo y pagos en línea <span class="estado">Etapa posterior</span></h3>
           <p>La auditoría ubica este punto como P2, y estamos de acuerdo. Un sistema de pagos implica control de cupo por horario, cobro seguro, confirmaciones, conciliación con taquilla y reembolsos. Ese sistema se planteó junto con la app de check-in, que el cliente decidió revisar dentro de unos tres meses.</p>
           <p>Mientras tanto, el sitio funciona con consulta por WhatsApp. Los paquetes, tarifas y cenotes ya quedan organizados para que el check-in y los pagos se conecten después sin rehacer el sitio.</p>
+        </article>
+        <article class="bloque">
+          <h3>Respaldo avanzado del servidor <span class="estado">Opcional</span></h3>
+          <p>El respaldo estándar ya está incluido. Si el cliente quiere además la imagen completa del servidor para recuperarlo en minutos, se contrata con DigitalOcean y se suma a la mensualidad. El detalle está en la sección de respaldos.</p>
         </article>
         <article class="bloque">
           <h3>Portal de agencias, recorridos 360° y chatbot <span class="estado">Cotización aparte</span></h3>
