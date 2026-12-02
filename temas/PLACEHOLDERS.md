@@ -8,7 +8,7 @@ El botón **"N pendientes"** de la banda superior de cada maqueta lista todos.
 
 | Pendiente | Dónde aparece | Responsable |
 |---|---|---|
-| Número de WhatsApp para reservas | Todos los botones Reservar | Cliente |
+| Número de WhatsApp de atención | Todos los botones de consulta | Cliente |
 | Precio en taquilla Paquete 1 (adulto y niño) | Paquetes, preguntas frecuentes | Cliente |
 | Precio en taquilla Paquete 2 (adulto y niño) | Paquetes | Cliente |
 | Horario de apertura y cierre | Cómo llegar, preguntas frecuentes | Cliente |

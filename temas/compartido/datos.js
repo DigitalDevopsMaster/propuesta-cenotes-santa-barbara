@@ -18,7 +18,7 @@ window.DATOS = {
 
   contacto: {
     telefono:       { valor: "999 116 1512", enlace: "tel:+529991161512", fuente: "Sitio actual" },
-    whatsappReserva:{ valor: null, pendiente: true, etiqueta: "Número de WhatsApp para reservas" },
+    whatsappReserva:{ valor: null, pendiente: true, etiqueta: "Número de WhatsApp de atención" },
     direccion:      { valor: "Calle 19 s/n, Homún, Yucatán, C.P. 97580", porConfirmar: true, etiqueta: "Dirección exacta" },
     mapaConsulta:   "Cenotes Santa Bárbara, Homún, Yucatán"
   },

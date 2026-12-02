@@ -61,7 +61,7 @@
       </ul>
     </nav>
     <div class="cabecera__acciones">
-      <a class="boton boton--cta" href="#" data-reservar=""><svg class="icono" aria-hidden="true"><use href="#i-whatsapp"/></svg>Reservar</a>
+      <a class="boton boton--cta" href="#" data-reservar=""><svg class="icono" aria-hidden="true"><use href="#i-whatsapp"/></svg>Consultar</a>
     </div>
   </div>
 </header>
@@ -76,18 +76,23 @@
     <div class="contenedor portada__contenido">
       <p class="portada__antetitulo">Homún, Yucatán</p>
       <h1 id="portada-titulo">Sumérgete en cuatro cenotes y vive la naturaleza que te conecta</h1>
-      <p class="portada__bajada">Agua cristalina, cuevas milenarias y cocina yucateca en un mismo recorrido, con guardavidas certificados y acceso para toda la familia.</p>
+      <p class="portada__bajada">Agua cristalina, cuevas milenarias y cocina yucateca en un mismo recorrido, con guardavidas certificados y elevador en Pool Cocom.</p>
       <div class="portada__botones">
-        <a class="boton boton--cta" href="#" data-reservar="p1"><svg class="icono" aria-hidden="true"><use href="#i-whatsapp"/></svg>Reservar por WhatsApp</a>
+        <a class="boton boton--cta" href="#" data-reservar="p1"><svg class="icono" aria-hidden="true"><use href="#i-whatsapp"/></svg>Consultar por WhatsApp</a>
         <a class="boton boton--secundario portada__secundario" href="#cenotes">Conoce los cenotes</a>
       </div>
       <ul class="portada__datos">
         <li><svg class="icono" aria-hidden="true"><use href="#i-ola"/></svg>4 cenotes</li>
-        <li><svg class="icono" aria-hidden="true"><use href="#i-elevador"/></svg>Elevador accesible</li>
+        <li><svg class="icono" aria-hidden="true"><use href="#i-elevador"/></svg>Elevador en Pool Cocom</li>
         <li><svg class="icono" aria-hidden="true"><use href="#i-comida"/></svg>Restaurante yucateco</li>
         <li><svg class="icono" aria-hidden="true"><use href="#i-salvavidas"/></svg>Guardavidas certificados</li>
       </ul>
     </div>
+    <button type="button" class="pausa-movimiento" data-pausa aria-pressed="false">
+      <svg class="icono icono--pausa" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg>
+      <svg class="icono icono--reanudar" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15L19 12z"/></svg>
+      <span>Pausar movimiento</span>
+    </button>
   </section>
 
   <!-- CENOTES -->
@@ -192,7 +197,7 @@
             <li>Juegos de agua para niños y zona de descanso</li>
             <li>Baños, regaderas, wifi y estacionamiento gratuito</li>
           </ul>
-          <a class="boton boton--cta" href="#" data-reservar="p1"><svg class="icono" aria-hidden="true"><use href="#i-whatsapp"/></svg>Reservar Paquete 1</a>
+          <a class="boton boton--cta" href="#" data-reservar="p1"><svg class="icono" aria-hidden="true"><use href="#i-whatsapp"/></svg>Consultar Paquete 1</a>
         </article>
         <article class="paquete paquete--destacado" aria-labelledby="p2-t">
           <p class="paquete__nombre">Paquete 2</p>
@@ -208,7 +213,7 @@
             <li>Un plato fuerte de cocina tradicional yucateca</li>
             <li>Bebidas y postres por separado</li>
           </ul>
-          <a class="boton boton--cta" href="#" data-reservar="p2"><svg class="icono" aria-hidden="true"><use href="#i-whatsapp"/></svg>Reservar Paquete 2</a>
+          <a class="boton boton--cta" href="#" data-reservar="p2"><svg class="icono" aria-hidden="true"><use href="#i-whatsapp"/></svg>Consultar Paquete 2</a>
         </article>
       </div>
       <p class="paquetes__nota" data-dato="condicionesTransporte"></p>
@@ -239,12 +244,12 @@
       <div class="accesible__foto foto-pendiente"><img src="../assets/fotos/Elevador-cenotes-santa-barbara.webp" alt="Elevador de acceso al Cenote Pool Cocom junto a la pared de roca" loading="lazy"></div>
       <div class="accesible__texto">
         <p class="antetitulo">Turismo accesible</p>
-        <h2 id="acc-titulo">Un cenote para toda la familia</h2>
-        <p>Pool Cocom cuenta con elevador de acceso, caminos accesibles y asistencia personalizada para personas con discapacidad, adultos mayores y mujeres embarazadas.</p>
+        <h2 id="acc-titulo">Pool Cocom, con elevador de acceso</h2>
+        <p>El elevador de Pool Cocom es de uso exclusivo para personas con discapacidad, adultos mayores y mujeres embarazadas. Los demás cenotes se recorren por escaleras. Escríbenos antes de tu visita y preparamos la asistencia que necesites.</p>
         <ul class="lista-check">
           <li><svg class="icono" aria-hidden="true"><use href="#i-elevador"/></svg>Elevador al cenote Pool Cocom</li>
           <li><svg class="icono" aria-hidden="true"><use href="#i-accesible"/></svg>Caminos accesibles</li>
-          <li><svg class="icono" aria-hidden="true"><use href="#i-corazon"/></svg>Asistencia personalizada</li>
+          <li><svg class="icono" aria-hidden="true"><use href="#i-corazon"/></svg>Asistencia con aviso previo</li>
         </ul>
         <a class="boton boton--cta" href="#" data-reservar=""><svg class="icono" aria-hidden="true"><use href="#i-whatsapp"/></svg>Planear una visita accesible</a>
       </div>
@@ -315,7 +320,7 @@
         <details><summary>¿Cuál es el horario?</summary><p><span data-dato="horario.general"></span></p></details>
         <details><summary>¿Cuánto cuesta la entrada?</summary><p>El Paquete 1 en taquilla cuesta <span data-precio="p1-taquilla-adulto"></span> por adulto. Con transporte redondo desde Mérida cuesta <span data-precio="p1-transporte-adulto"></span>.</p></details>
         <details><summary>¿Puedo llevar comida?</summary><p>No se permiten alimentos ni bebidas en el área de cenotes, solo agua embotellada. Puedes comer en nuestro restaurante o en Snacks &amp; Beer.</p></details>
-        <details><summary>¿Es accesible para silla de ruedas?</summary><p>Sí. Pool Cocom tiene elevador de acceso y caminos accesibles, con asistencia personalizada.</p></details>
+        <details><summary>¿Es accesible para silla de ruedas?</summary><p>Pool Cocom tiene elevador y caminos accesibles. Los demás cenotes se recorren por escaleras. Avísanos antes de tu visita para preparar la asistencia.</p></details>
         <details><summary>¿Necesito saber nadar?</summary><p>El chaleco salvavidas es obligatorio en todo el recorrido y hay guardavidas certificados en cada cenote.</p></details>
       </div>
       <div class="llegar">
@@ -349,5 +354,17 @@
 <script src="../compartido/datos.js"></script>
 <script src="../compartido/sitio.js"></script>
 <script src="../compartido/verificar-contraste.js"></script>
+<script>
+/* Portada en movimiento con pausa (WCAG 2.2.2). En el sitio final controla el video de fondo. */
+(function () {
+  var b = document.querySelector("[data-pausa]"), portada = document.querySelector(".portada");
+  if (!b || !portada) return;
+  b.addEventListener("click", function () {
+    var pausado = portada.classList.toggle("en-pausa");
+    b.setAttribute("aria-pressed", String(pausado));
+    b.querySelector("span").textContent = pausado ? "Reanudar movimiento" : "Pausar movimiento";
+  });
+})();
+</script>
 </body>
 </html>

@@ -110,11 +110,11 @@
   var wa = D.contacto.whatsappReserva;
   $$("[data-reservar]").forEach(function (el) {
     var p = D.paquetes[el.dataset.reservar];
-    var texto = "Hola, quiero reservar" + (p ? " el " + p.nombre + " (" + p.titulo + ")" : "") + " en Cenotes Santa Bárbara.";
+    var texto = "Hola, me gustaría información para visitar Cenotes Santa Bárbara" + (p ? " con el " + p.nombre + " (" + p.titulo + ")" : "") + ".";
     if (wa.valor) { el.href = "https://wa.me/" + wa.valor + "?text=" + encodeURIComponent(texto); el.target = "_blank"; el.rel = "noopener"; }
     else {
       el.href = "#";
-      el.addEventListener("click", function (e) { e.preventDefault(); avisar("Pendiente: número de WhatsApp para reservas. Mensaje que se enviará: “" + texto + "”"); });
+      el.addEventListener("click", function (e) { e.preventDefault(); avisar("Pendiente: número de WhatsApp de atención. Mensaje que se enviará: “" + texto + "”"); });
     }
   });
 

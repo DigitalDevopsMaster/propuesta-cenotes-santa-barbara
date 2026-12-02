@@ -192,3 +192,18 @@ section { padding: 5rem 0; }
 .pie__redes a { color: var(--color-texto); font-weight: 700; }
 .pie__legal { width: 100%; color: var(--color-texto-suave); font-size: .9rem; }
 .pie__legal a { color: var(--color-texto-suave); }
+
+/* Movimiento de portada (sustituto del video corto) con pausa ----- */
+.portada__fondo img { animation: acercamiento 22s ease-in-out infinite alternate; transform-origin: 50% 60%; }
+@keyframes acercamiento { from { transform: scale(1); } to { transform: scale(1.12); } }
+.portada.en-pausa .portada__fondo img { animation-play-state: paused; }
+.pausa-movimiento {
+  position: absolute; right: 1rem; bottom: 1rem; z-index: 3; display: inline-flex; align-items: center; gap: .45rem;
+  min-height: 2.75rem; padding: .5rem 1rem; border-radius: 999px; font-weight: 800; font-size: .9rem;
+  background: var(--marca-verde-profundo); color: var(--marca-marfil); border: 2px solid var(--marca-marfil);
+}
+.pausa-movimiento .icono { width: 1.1rem; height: 1.1rem; }
+.pausa-movimiento .icono--reanudar, .portada.en-pausa .pausa-movimiento .icono--pausa { display: none; }
+.portada.en-pausa .pausa-movimiento .icono--reanudar { display: block; }
+@media (prefers-reduced-motion: reduce) { .portada__fondo img { animation: none; } .pausa-movimiento { display: none; } }
+:root[data-modo="contraste"] .pausa-movimiento { display: none; }

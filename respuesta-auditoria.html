@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Respuesta a la auditoría · Cenotes Santa Bárbara</title>
+<meta name="description" content="Respuesta de DigitalDevops a la auditoría web SB-WEB-01 de Rainbow Publicidad para Cenotes Santa Bárbara.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#0c2226; --ink-2:#3f5a5f; --ink-3:#6c8589;
+  --bg:#f6f3ec; --paper:#ffffff; --line:#e3ddd0;
+  --teal-900:#06363c; --teal-700:#0b5f68; --teal-500:#12a3b0; --teal-50:#e6f6f7;
+  --ok:#1f7a4c; --ok-50:#e3f4ea; --new:#0b5f68; --new-50:#e6f6f7; --out:#8a4b12; --out-50:#fbeedd; --chk:#4b4f8a; --chk-50:#ecedf8;
+  --radius:16px;
+  --serif:"Fraunces",Georgia,serif; --sans:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:16.5px;line-height:1.65}
+h1,h2,h3{font-family:var(--serif);line-height:1.18;margin:0;letter-spacing:-.01em}
+h2{font-size:clamp(26px,3.6vw,36px)}
+h3{font-size:19px}
+p{margin:0}
+a{color:var(--teal-700)}
+.wrap{max-width:980px;margin:0 auto;padding:0 16px}
+section{padding:56px 0;border-bottom:1px solid var(--line)}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--teal-700);margin-bottom:10px}
+.eyebrow::before{content:"";width:20px;height:2px;background:currentColor}
+.lead{color:var(--ink-2);font-size:17.5px;margin-top:12px;max-width:760px}
+.head{margin-bottom:28px}
+
+/* Encabezado */
+.top{background:var(--teal-900);color:#fff;padding:56px 0 48px}
+.top .eyebrow{color:#7fd6dc}
+.top h1{font-size:clamp(32px,5.2vw,52px);max-width:760px}
+.top .lead{color:rgba(255,255,255,.86)}
+.meta{display:flex;flex-wrap:wrap;gap:8px 28px;margin-top:28px;font-size:14px;color:rgba(255,255,255,.78)}
+.meta b{color:#fff;font-weight:600}
+
+/* Resumen */
+.cifras{display:flex;flex-wrap:wrap;gap:14px;margin-top:28px}
+.cifra{flex:1 1 200px;background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px;border-top:5px solid var(--c)}
+.cifra b{display:block;font-family:var(--serif);font-size:38px;line-height:1;color:var(--c)}
+.cifra span{display:block;font-weight:600;margin-top:8px}
+.cifra small{display:block;color:var(--ink-3);font-size:13.5px;margin-top:2px}
+.c-ok{--c:var(--ok)} .c-new{--c:var(--new)} .c-out{--c:var(--out)} .c-chk{--c:var(--chk)}
+.nota{margin-top:24px;padding:18px 20px;border-radius:var(--radius);background:var(--paper);border-left:5px solid var(--teal-500);color:var(--ink-2)}
+.nota strong{color:var(--ink)}
+
+/* Tablas */
+.tabla{width:100%;border-collapse:collapse;background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;font-size:15.5px}
+.tabla th,.tabla td{text-align:left;vertical-align:top;padding:14px 18px;border-bottom:1px solid var(--line)}
+.tabla thead th{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3);background:var(--bg)}
+.tabla tbody tr:last-child td{border-bottom:0}
+.tabla td:first-child{font-weight:600;width:38%}
+.ref{display:inline-block;font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--bg);color:var(--ink-3);margin-left:6px;white-space:nowrap}
+.estado{display:inline-block;font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;margin-bottom:6px}
+.e-ok{background:var(--ok-50);color:var(--ok)} .e-new{background:var(--new-50);color:var(--new)}
+@media(max-width:700px){
+  .tabla,.tabla tbody,.tabla tr,.tabla td{display:block;width:100%!important}
+  .tabla thead{display:none}
+  .tabla tr{border-bottom:1px solid var(--line);padding:6px 0}
+  .tabla td{border:0;padding:8px 16px}
+}
+
+/* Fuera de alcance */
+.bloques{display:flex;flex-direction:column;gap:16px}
+.bloque{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);padding:24px 26px;border-left:6px solid var(--out)}
+.bloque h3{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.bloque h3 .estado{background:var(--out-50);color:var(--out);margin:0;font-family:var(--sans)}
+.bloque p{color:var(--ink-2);margin-top:10px}
+.bloque ul{margin:10px 0 0;padding-left:20px;color:var(--ink-2)}
+.bloque li{margin-top:4px}
+.bloque .recomienda{margin-top:14px;padding:12px 16px;border-radius:12px;background:var(--bg);color:var(--ink)}
+
+/* Arquitectura */
+.razones{display:flex;flex-wrap:wrap;gap:14px;margin-top:8px}
+.razon{flex:1 1 280px;background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);padding:20px 22px}
+.razon h3{font-size:17px}
+.razon p{color:var(--ink-2);font-size:15px;margin-top:6px}
+
+/* Listas simples */
+.lista{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:10px}
+.lista li{display:flex;gap:12px;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:12px 16px}
+.lista li::before{content:"✓";color:var(--chk);font-weight:800}
+.lista.pendiente li::before{content:"□";color:var(--out)}
+.urls{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
+.urls code{font-size:13px;background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:3px 8px}
+
+/* Pasos */
+.pasos{counter-reset:p;list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:12px}
+.pasos li{counter-increment:p;display:flex;gap:16px;align-items:flex-start;background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px}
+.pasos li::before{content:counter(p);flex:0 0 34px;height:34px;border-radius:50%;background:var(--teal-700);color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center}
+.pasos b{display:block}
+.pasos span{color:var(--ink-2)}
+footer{padding:32px 0 48px;color:var(--ink-3);font-size:14px}
+footer a{font-weight:600}
+@media print{section{break-inside:avoid;padding:28px 0}.top{padding:32px 0}}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <span class="eyebrow">Respuesta a la auditoría SB-WEB-01</span>
+    <h1>Lo que ya está en el plan, lo que sumamos y lo que queda para otra etapa</h1>
+    <p class="lead">Gracias por la auditoría, Felipe. Es un documento cuidadoso y estamos de acuerdo con la gran mayoría de sus recomendaciones. Aquí respondemos punto por punto para que tengamos claro qué incluye el proyecto web, qué ajustamos gracias a su revisión y qué requiere un alcance propio.</p>
+    <div class="meta">
+      <span>Para: <b>Felipe · Rainbow Publicidad</b></span>
+      <span>De: <b>DigitalDevops</b></span>
+      <span>Fecha: <b>1 de diciembre de 2026</b></span>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- RESUMEN -->
+  <section>
+    <div class="wrap">
+      <span class="eyebrow">Resumen</span>
+      <h2>Estamos alineados en lo esencial</h2>
+      <p class="lead">Coincidimos en el objetivo que plantea el documento: una web confiable, rápida, accesible, bilingüe y administrable, que convierta la atención de redes en visitas. La mayor parte de lo que propone ya estaba definido en nuestro plan.</p>
+      <div class="cifras">
+        <div class="cifra c-ok"><b>11</b><span>Ya estaban en el plan</span><small>Recomendaciones que el proyecto ya cubría.</small></div>
+        <div class="cifra c-new"><b>9</b><span>Las incorporamos</span><small>Ajustes que tomamos de la auditoría.</small></div>
+        <div class="cifra c-out"><b>3</b><span>Requieren alcance propio</span><small>Se cotizan por separado.</small></div>
+        <div class="cifra c-chk"><b>4</b><span>Ya verificadas</span><small>Puntos de la sección 11 que podemos cerrar.</small></div>
+      </div>
+      <p class="nota"><strong>Alcance aprobado hoy:</strong> sitio web de varias páginas en español e inglés, con administrador, SEO, analítica y accesibilidad. La app de check-in y el sistema de pagos se revisan en aproximadamente tres meses y no forman parte de esta etapa.</p>
+    </div>
+  </section>
+
+  <!-- YA CONTEMPLADO -->
+  <section>
+    <div class="wrap">
+      <div class="head">
+        <span class="eyebrow">Ya estaba en el plan</span>
+        <h2>Recomendaciones que el proyecto ya cubre</h2>
+        <p class="lead">Estas decisiones se tomaron al definir el proyecto, a partir del análisis del sitio actual y de su posicionamiento en Google.</p>
+      </div>
+      <table class="tabla">
+        <thead><tr><th>Recomendación de la auditoría</th><th>Cómo lo resuelve el plan</th></tr></thead>
+        <tbody>
+          <tr><td>Información oficial única: cenotes, paquetes, precios, horarios <span class="ref">H01–H04</span></td><td>Todos los datos viven en un solo lugar. Si cambia un precio, se actualiza en todas las páginas, en el mensaje de WhatsApp y en la información que lee Google.</td></tr>
+          <tr><td>Sitio de varias páginas: ficha por cenote, entradas, planea tu visita, gastronomía, accesibilidad <span class="ref">Secc. 04</span></td><td>La estructura de varias páginas por idioma salió del análisis de SEO: cada cenote y cada tema importante tiene su propia página para aparecer en búsquedas específicas.</td></tr>
+          <tr><td>Bilingüe con direcciones estables y una sola versión en inglés <span class="ref">H07</span></td><td>Español e inglés con direcciones equivalentes, indicación de idioma para Google y opción de sumar francés después. El administrador pide el texto en ambos idiomas al guardar.</td></tr>
+          <tr><td>SEO técnico: títulos, descripciones, datos estructurados, sitemap <span class="ref">Secc. 07</span></td><td>Cada página se entrega a Google ya armada en su idioma, con título, descripción, vista previa para redes y datos estructurados editables desde el administrador.</td></tr>
+          <tr><td>Accesibilidad WCAG 2.2 AA <span class="ref">Secc. 08</span></td><td>Modo claro, oscuro y alto contraste, control de tamaño de texto, navegación con teclado y compatibilidad con lectores de pantalla. Incluye una herramienta que mide el contraste de todos los colores.</td></tr>
+          <tr><td>Rendimiento en celular <span class="ref">Secc. 08</span></td><td>Imágenes optimizadas automáticamente al subirlas y páginas ligeras, con meta de Core Web Vitals en verde.</td></tr>
+          <tr><td>Analítica en cuentas del cliente <span class="ref">Secc. 09</span></td><td>Google Analytics y Search Console a nombre del parque, con DigitalDevops como administrador. El administrador del sitio incluye un panel de estadísticas.</td></tr>
+          <tr><td>Contenido actualizable sin depender del desarrollador <span class="ref">Secc. 06</span></td><td>Administrador para textos, fotos, precios, preguntas frecuentes y reseñas, con vista previa antes de publicar.</td></tr>
+          <tr><td>Seguridad estándar <span class="ref">Secc. 08</span></td><td>Conexión segura (HTTPS), acceso protegido al administrador, actualizaciones y respaldos.</td></tr>
+          <tr><td>Respetar el manual de identidad <span class="ref">Secc. 05</span></td><td>Colores y tipografías tomados del Manual 2026 y centralizados en un solo archivo. Si el diseñador ajusta un color, cambia en todo el sitio.</td></tr>
+          <tr><td>Ficha maestra validada antes de publicar <span class="ref">Secc. 06</span></td><td>Cada dato pendiente queda registrado y visible. El sitio no se publica en el dominio definitivo mientras quede alguno sin confirmar.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- INCORPORAMOS -->
+  <section>
+    <div class="wrap">
+      <div class="head">
+        <span class="eyebrow">Gracias a la auditoría</span>
+        <h2>Lo que sumamos al proyecto</h2>
+        <p class="lead">Estos puntos mejoran el plan y los incluimos sin costo adicional. Los tres primeros ya se ven en las maquetas.</p>
+      </div>
+      <table class="tabla">
+        <thead><tr><th>Ajuste</th><th>Qué cambia</th></tr></thead>
+        <tbody>
+          <tr><td><span class="estado e-ok">Aplicado</span><br>“Consultar por WhatsApp” en lugar de “Reservar” <span class="ref">Secc. 04</span></td><td>Mientras no exista reservación en línea, el botón dice lo que realmente pasa: el visitante abre WhatsApp con un mensaje ya escrito según el paquete que le interesa.</td></tr>
+          <tr><td><span class="estado e-ok">Aplicado</span><br>Accesibilidad descrita con condiciones reales <span class="ref">H11</span></td><td>Explicamos quién puede usar el elevador de Pool Cocom, que los demás cenotes tienen escaleras y que conviene avisar antes de la visita.</td></tr>
+          <tr><td><span class="estado e-ok">Aplicado</span><br>Pausa en el movimiento de la portada <span class="ref">Secc. 08</span></td><td>El video o movimiento de fondo tiene botón de pausa, imagen de respaldo y se detiene solo si el visitante pidió reducir movimiento en su teléfono.</td></tr>
+          <tr><td><span class="estado e-new">En el sitio final</span><br>Estado de cada cenote <span class="ref">H01–H02</span></td><td>Abierto, cerrado o parcial, editable desde el administrador y visible en su ficha.</td></tr>
+          <tr><td><span class="estado e-new">En el sitio final</span><br>Horarios, última entrada, avisos y cierres temporales <span class="ref">Secc. 06</span></td><td>Con opción de programar avisos por fecha.</td></tr>
+          <tr><td><span class="estado e-new">En el sitio final</span><br>Menú del restaurante en la página <span class="ref">H10</span></td><td>Platillos y precios editables, legibles en celular y por lectores de pantalla.</td></tr>
+          <tr><td><span class="estado e-new">En el sitio final</span><br>Seguridad reforzada del administrador <span class="ref">Secc. 08</span></td><td>Doble factor de acceso, sitio de pruebas separado y respaldo automático diario con prueba de restauración, además del botón de respaldo manual.</td></tr>
+          <tr><td><span class="estado e-new">En el sitio final</span><br>Eventos de analítica <span class="ref">Secc. 09</span></td><td>Clic en WhatsApp, llamada, indicaciones, vista de cenote y de paquete, con la nomenclatura de enlaces de redes que proponen.</td></tr>
+          <tr><td><span class="estado e-new">En el sitio final</span><br>Plan de redirecciones del dominio actual <span class="ref">Secc. 07</span></td><td>Ver la sección siguiente.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- DOMINIO -->
+  <section>
+    <div class="wrap">
+      <div class="head">
+        <span class="eyebrow">Dominio y posicionamiento</span>
+        <h2>Conservamos cenotessantabarbara.com</h2>
+        <p class="lead">Coincidimos en mantener el dominio. Al publicar el sitio nuevo, cada página actual se redirige a su equivalente para conservar lo que Google ya conoce. Estas son las direcciones que identificamos en el sitio actual:</p>
+      </div>
+      <div class="urls">
+        <code>/</code><code>/cenotes/</code><code>/servicios/</code><code>/restaurante/</code><code>/galeria/</code><code>/contactanos/</code><code>/menu/</code><code>/politicas-de-privacidad/</code><code>/encuesta-de-satisfaccion/</code><code>/en/</code><code>/santa-barbara-english/</code><code>/cenotes-santa-barbara/</code><code>/services/</code><code>/restaurant/</code><code>/gallery/</code><code>/privacy-policy/</code><code>/qr-abril-2026/</code><code>PDFs de tarifas y protocolos</code>
+      </div>
+      <p class="nota"><strong>Lo que necesitamos:</strong> confirmar a nombre de quién está registrado el dominio y obtener acceso a su configuración (DNS). Hoy lo administra la agencia que hizo el sitio actual. Sin ese acceso no se puede hacer el cambio.</p>
+    </div>
+  </section>
+
+  <!-- FUERA DE ALCANCE -->
+  <section>
+    <div class="wrap">
+      <div class="head">
+        <span class="eyebrow">Alcance propio</span>
+        <h2>Lo que queda fuera de esta etapa</h2>
+        <p class="lead">Son recomendaciones válidas, pero implican trabajo adicional que no forma parte del proyecto aprobado. Las explicamos para que podamos presentarlas al cliente con claridad.</p>
+      </div>
+      <div class="bloques">
+        <article class="bloque">
+          <h3>Corregir el sitio actual en WordPress <span class="estado">Cotización aparte</span></h3>
+          <p>La auditoría sugiere corregir primero la web actual. El sitio actual se va a reemplazar, así que llevarle la estructura, el SEO y los contenidos nuevos significa hacer el mismo trabajo dos veces, en una plataforma que se retira y que además administra otra agencia. Ese esfuerzo no se aprovecha en el sitio nuevo y retrasaría el calendario.</p>
+          <p>Si el cliente lo requiere, lo podemos hacer con una cotización independiente.</p>
+          <p class="recomienda"><strong>Recomendación sin costo de desarrollo:</strong> dos correcciones que toman minutos y puede hacer quien tenga acceso al WordPress actual:
+          ocultar la página <code>/qr-abril-2026/</code>, que hoy muestra públicamente las tarifas preferenciales para agencias, y corregir el título de la portada que menciona tres cenotes.</p>
+        </article>
+        <article class="bloque">
+          <h3>Reservaciones, cupo y pagos en línea <span class="estado">Etapa posterior</span></h3>
+          <p>La auditoría ubica este punto como P2, y estamos de acuerdo. Un sistema de pagos implica control de cupo por horario, cobro seguro, confirmaciones, conciliación con taquilla y reembolsos. Ese sistema se planteó junto con la app de check-in, que el cliente decidió revisar dentro de unos tres meses.</p>
+          <p>Mientras tanto, el sitio funciona con consulta por WhatsApp. Los paquetes, tarifas y cenotes ya quedan organizados para que el check-in y los pagos se conecten después sin rehacer el sitio.</p>
+        </article>
+        <article class="bloque">
+          <h3>Portal de agencias, recorridos 360° y chatbot <span class="estado">Cotización aparte</span></h3>
+          <p>Ninguno forma parte del alcance actual. Las tarifas preferenciales para agencias no se publicarán en el sitio. Si se requiere un acceso privado para agencias, se cotiza como módulo adicional.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ARQUITECTURA -->
+  <section>
+    <div class="wrap">
+      <div class="head">
+        <span class="eyebrow">Decisión de arquitectura</span>
+        <h2>Por qué elegimos esta plataforma</h2>
+        <p class="lead">La auditoría recomienda justificar la tecnología. La elección salió del análisis de SEO y de las necesidades del parque. En términos simples:</p>
+      </div>
+      <div class="razones">
+        <div class="razon"><h3>Google y WhatsApp leen cada página completa</h3><p>Las páginas se arman en el servidor en su idioma. Así Google indexa cada versión y, al compartir un enlace, la vista previa aparece en el idioma correcto.</p></div>
+        <div class="razon"><h3>Un administrador hecho para el parque</h3><p>Solo muestra lo que el parque necesita editar: cenotes, paquetes, precios, horarios, avisos y menú. Sin plugins de terceros que se rompan con actualizaciones.</p></div>
+        <div class="razon"><h3>Rápido y ligero</h3><p>Sin el peso de un constructor visual ni licencias anuales de plugins, como las que usa el sitio actual. Esto ayuda a la velocidad en celular y al posicionamiento.</p></div>
+        <div class="razon"><h3>Tecnologías estándar</h3><p>React y Node.js son tecnologías abiertas y ampliamente usadas. Cualquier equipo con experiencia web puede darles mantenimiento.</p></div>
+        <div class="razon"><h3>Propiedad del cliente</h3><p>Código en repositorio, documentación técnica, accesos entregados y cuentas de Google a nombre del parque.</p></div>
+        <div class="razon"><h3>Lista para crecer</h3><p>La misma base de datos servirá al check-in y a los pagos cuando se aprueben, sin rehacer el sitio.</p></div>
+      </div>
+      <p class="nota">Para ser transparentes: el parque actualiza el contenido desde el administrador por su cuenta. Las funciones nuevas de la plataforma requieren a un desarrollador, como en cualquier sitio hecho a la medida.</p>
+    </div>
+  </section>
+
+  <!-- VERIFICADO -->
+  <section>
+    <div class="wrap">
+      <div class="head">
+        <span class="eyebrow">Sección 11</span>
+        <h2>Verificaciones que ya podemos cerrar</h2>
+        <p class="lead">Revisamos directamente el sitio actual en noviembre de 2026:</p>
+      </div>
+      <ul class="lista">
+        <li><span><strong>Robots y sitemap:</strong> <code>robots.txt</code> y <code>wp-sitemap.xml</code> responden correctamente. Solo <code>sitemap_index.xml</code> no existe.</span></li>
+        <li><span><strong>Plataforma actual:</strong> WordPress 7.1.4 con el constructor Elementor 4.3.6, sin plugin de SEO.</span></li>
+        <li><span><strong>Analítica:</strong> no encontramos Google Analytics ni Meta Pixel en el código público. Conviene confirmar con el cliente si tiene cuentas o históricos.</span></li>
+        <li><span><strong>Número de cenotes:</strong> el PDF de tarifas 2026 del propio parque dice “acceso y nado en 4 cenotes”. Las maquetas ya muestran los cuatro; falta la confirmación de operación.</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- CALENDARIO -->
+  <section>
+    <div class="wrap">
+      <div class="head">
+        <span class="eyebrow">Calendario</span>
+        <h2>La fecha depende de la información del cliente</h2>
+        <p class="lead">Coincidimos con el calendario propuesto: sitio en celular entre diciembre y el 15 de enero. Es viable si el cliente entrega lo siguiente a más tardar el <strong>5 de diciembre</strong>. Cada semana de retraso en esta información recorre la fecha de lanzamiento en la misma medida.</p>
+      </div>
+      <ul class="lista pendiente">
+        <li><span>Elección de uno de los tres temas de diseño.</span></li>
+        <li><span>Precios en taquilla, edades, política para grupos y medios de pago.</span></li>
+        <li><span>Horario, última entrada y estado de cada cenote.</span></li>
+        <li><span>Transportes que operan y qué incluye cada paquete.</span></li>
+        <li><span>Número de WhatsApp de atención y dirección exacta.</span></li>
+        <li><span>Acceso al dominio y a Google Business Profile.</span></li>
+        <li><span>Fotos y videos producidos por Rainbow (pueden llegar por partes).</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- SIGUIENTES PASOS -->
+  <section>
+    <div class="wrap">
+      <div class="head">
+        <span class="eyebrow">Siguientes pasos</span>
+        <h2>Cómo seguimos</h2>
+      </div>
+      <ol class="pasos">
+        <li><div><b>Reunión de validación</b><span>Rainbow, operación del parque y DigitalDevops, para cerrar la ficha maestra.</span></div></li>
+        <li><div><b>Elegir tema</b><span>Las tres maquetas están en <a href="temas/">la página de temas</a>; las otras dos quedan guardadas.</span></div></li>
+        <li><div><b>Accesos</b><span>Dominio, Google Business Profile y cuentas de Google del parque.</span></div></li>
+        <li><div><b>Arranque del desarrollo</b><span>Con la información completa, iniciamos y compartimos avances semanales.</span></div></li>
+      </ol>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">DigitalDevops · Respuesta a la auditoría SB-WEB-01 de Rainbow Publicidad · <a href="temas/">Ver las maquetas</a></div>
+</footer>
+</body>
+</html>
