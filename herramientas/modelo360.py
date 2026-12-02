@@ -7,8 +7,10 @@ Uso (Python de ComfyUI, solo necesita numpy y Pillow):
 
 - PROFUNDIDAD.png es la salida de profundidad360.py (16 bits empacados en R/G, B = lejano).
 - La malla es una rejilla sobre la esfera; cada vértice se coloca a su distancia real.
-- Se descartan triángulos lejanos (van al skybox) y los que cruzan bordes bruscos
-  (por ejemplo, el borde de una roca contra el fondo), para que no se estiren.
+- Se descartan los triángulos que tocan el cielo o lo muy lejano (van al skybox).
+- Los bordes de rocas se conservan: quedan caras pintadas en lugar de huecos.
+  Con --corte se puede volver a cortar bordes extremos (0 = no cortar).
+- Se eliminan las piezas sueltas pequeñas (las que quedarían flotando en el cielo).
 - El modelo queda con el punto de captura en (0, altura, 0) y el piso en y = 0.
 """
 import argparse, json, math, struct
@@ -40,7 +42,7 @@ def muestrear(d, lejos, cols, filas):
     return prof, lej
 
 
-def construir(prof, lej, altura, corte):
+def construir(prof, lej, altura, corte, alto_grados=25.0, alto_dist=12.0):
     filas, cols = prof.shape[0] - 1, prof.shape[1] - 1
     pos = []
     for j in range(filas + 1):
@@ -60,10 +62,33 @@ def construir(prof, lej, altura, corte):
         for i in range(cols):
             a, b, c, d = k(j, i), k(j, i + 1), k(j + 1, i), k(j + 1, i + 1)
             zs = [prof[j, i], prof[j, i + 1], prof[j + 1, i], prof[j + 1, i + 1]]
-            if any([lej[j, i], lej[j, i + 1], lej[j + 1, i], lej[j + 1, i + 1]]) or max(zs) / max(min(zs), 0.01) > corte:
+            borde = corte > 0 and max(zs) / max(min(zs), 0.01) > corte
+            # lo alto y lejano (copas, cielo entre ramas) va al skybox: ahí no hace falta volumen
+            el_min = (0.5 - (j + 1) / filas) * 180.0  # elevación de la fila más baja de la celda
+            alto_lejano = el_min > alto_grados and min(zs) > alto_dist
+            if any([lej[j, i], lej[j, i + 1], lej[j + 1, i], lej[j + 1, i + 1]]) or borde or alto_lejano:
                 descartados += 1; continue
             idx += [a, c, b, b, c, d]
     return pos, np.array(idx, np.uint32), descartados
+
+
+def quitar_piezas_sueltas(pos, idx, minimo):
+    """Componentes conectados por vértices compartidos; se quedan los que tengan al menos `minimo` triángulos."""
+    tri = idx.reshape(-1, 3)
+    padre = np.arange(len(pos))
+    def raiz(a):
+        while padre[a] != a:
+            padre[a] = padre[padre[a]]; a = padre[a]
+        return a
+    for a, b, c in tri:
+        ra, rb, rc = raiz(a), raiz(b), raiz(c)
+        padre[rb] = ra; padre[raiz(rc)] = ra
+    raices = np.array([raiz(t[0]) for t in tri])
+    unicas, conteo = np.unique(raices, return_counts=True)
+    validas = set(unicas[conteo >= minimo])
+    conservar = np.array([r in validas for r in raices])
+    print(f"piezas: {len(unicas)} · eliminadas {int((conteo < minimo).sum())} ({int((~conservar).sum())} triángulos sueltos)")
+    return tri[conservar].ravel().astype(np.uint32)
 
 
 def guardar_glb(ruta, pos, idx):
@@ -96,11 +121,13 @@ def main():
     ap.add_argument("profundidad"); ap.add_argument("salida")
     ap.add_argument("--columnas", type=int, default=192, help="resolución horizontal de la malla (filas = la mitad)")
     ap.add_argument("--altura", type=float, default=1.6)
-    ap.add_argument("--corte", type=float, default=1.35, help="relación de profundidad a partir de la cual se corta un triángulo")
+    ap.add_argument("--corte", type=float, default=0.0, help="cortar bordes con relación de profundidad mayor a esto (0 = no cortar)")
+    ap.add_argument("--minimo", type=int, default=300, help="triángulos mínimos para conservar una pieza")
     a = ap.parse_args()
     d, lejos = leer_profundidad(a.profundidad)
     prof, lej = muestrear(d, lejos, a.columnas, a.columnas // 2)
     pos, idx, desc = construir(prof, lej, a.altura, a.corte)
+    idx = quitar_piezas_sueltas(pos, idx, a.minimo)
     guardar_glb(a.salida, pos, idx)
     print(f"{a.salida}: {len(pos)} vértices, {len(idx) // 3} triángulos ({desc} celdas descartadas)")
 

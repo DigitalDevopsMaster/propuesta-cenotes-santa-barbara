@@ -110,6 +110,10 @@
       <button type="button" data-modo-escena="esfera" aria-pressed="false"><strong>Esfera fija</strong><span>Te acercas a la esfera y se deforma.</span></button>
       <button type="button" data-modo-escena="skybox" aria-pressed="false"><strong>Skybox clásico</strong><span>Sigue a la cámara: nunca se deforma, nunca te acercas.</span></button>
     </div>
+    <div class="interruptores" role="group" aria-label="Modelo de profundidad">
+      <button type="button" data-modelo="small" aria-pressed="true">Small · comercial</button>
+      <button type="button" data-modelo="large" aria-pressed="false">Large · experimental</button>
+    </div>
     <div class="interruptores">
       <button type="button" id="sonido" aria-pressed="true">🔊 Sonido</button>
       <button type="button" id="animacion" aria-pressed="true">⏸ Pausar animación</button>
@@ -145,24 +149,27 @@ if (/[?&]depurar/.test(location.search)) {
 }
 </script>
 <script type="importmap">
-{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }
+{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/", "three-mesh-bvh": "https://cdn.jsdelivr.net/npm/three-mesh-bvh@0.7.6/build/index.module.js" } }
 </script>
 <script type="module">
 import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { computeBoundsTree, acceleratedRaycast } from "three-mesh-bvh";
+THREE.BufferGeometry.prototype.computeBoundsTree = computeBoundsTree;   /* raycast rápido contra el modelo */
+THREE.Mesh.prototype.raycast = acceleratedRaycast;
 
 /* ================= Configuración de la escena =================
    En el producto esto vendrá de un archivo por escena (JSON). */
 const ESCENA = {
   panorama: "assets/panorama-prueba.jpg",
-  modelo: "assets/escena-prueba.glb",   /* generado con herramientas/modelo360.py */
+  modelos: { small: "assets/escena-prueba.glb", large: "assets/escena-prueba-large.glb" },  /* herramientas/modelo360.py */
   alturaCamara: 1.6,
   cascada: { u0: 0.343, v0: 0.455, u1: 0.37, v1: 0.585, distancia: 9.2 },  // región de la foto con la cascada
   arroyo: { u: 0.83, v: 0.22, distancia: 4.0 },
   letrero: { x: -3.2, z: -4.4 },
   inicioToh: { x: -1.6, z: -1.2 },
   anguloInicial: 0.94,
-  limiteCaminar: { profundidad: 5.0, proyeccion: 10, esfera: 10, skybox: 10 },
+  limiteCaminar: { profundidad: 25, proyeccion: 10, esfera: 10, skybox: 10 },
 };
 const URL_PARAMS = new URLSearchParams(location.search);
 
@@ -184,6 +191,9 @@ const GLSL_MUESTREO = `
   uniform sampler2D panorama; uniform float tiempo; uniform vec4 cascada;
   uniform sampler2D videoCascada; uniform float usarVideo;
   float luminancia(vec3 c){ return dot(c, vec3(0.299,0.587,0.114)); }
+  float azar(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+  float ruidoV(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.0-2.0*f);
+    return mix(mix(azar(i), azar(i+vec2(1,0)), f.x), mix(azar(i+vec2(0,1)), azar(i+vec2(1,1)), f.x), f.y); }
   /* The panorama is uploaded as plain RGBA8 (mipmaps work on every GPU) and decoded from sRGB here */
   vec4 desdeSRGB(vec4 c){ return vec4(mix(c.rgb / 12.92, pow((c.rgb + 0.055) / 1.055, vec3(2.4)), step(0.04045, c.rgb)), c.a); }
   vec4 muestrear(vec3 d){
@@ -202,11 +212,12 @@ const GLSL_MUESTREO = `
         col = mix(col, texture(videoCascada, local), borde);
       } else {
         /* Efecto provisional de agua que cae. Se reemplaza por el video de animacionAi. */
-        float agua = smoothstep(0.42, 0.7, luminancia(col.rgb));
-        float desliz = sin(local.y * 38.0 + tiempo * 9.0 + sin(local.x * 60.0) * 1.5) * 0.5 + 0.5;
-        float vetas = smoothstep(0.35, 1.0, sin(local.x * 140.0 + sin(local.y * 9.0 + tiempo * 2.0) * 3.0) * 0.5 + 0.5);
-        vec4 corrida = desdeSRGB(textureGrad(panorama, uv + vec2(0.0, -fract(tiempo * 0.35) * 0.002), dx, dy));
-        vec3 efecto = corrida.rgb + vec3(0.22) * desliz * vetas;
+        float agua = smoothstep(0.32, 0.62, luminancia(col.rgb));
+        float n1 = ruidoV(vec2(local.x * 26.0, local.y * 5.0 + tiempo * 2.6));
+        float n2 = ruidoV(vec2(local.x * 60.0 + 3.1, local.y * 10.0 + tiempo * 4.3));
+        float espuma = smoothstep(0.45, 0.95, n1 * 0.6 + n2 * 0.55);
+        vec4 corrida = desdeSRGB(textureGrad(panorama, uv + vec2((n2 - 0.5) * 0.0016, (n1 - 0.5) * 0.004), dx, dy));
+        vec3 efecto = corrida.rgb * (0.85 + 0.3 * n2) + vec3(0.38) * espuma;
         col.rgb = mix(col.rgb, efecto, borde * agua);
       }
     }
@@ -307,6 +318,22 @@ async function textura(url, { datos = false } = {}) {
   cargadas++; estadoCarga.textContent = `Cargando escena… ${Math.round(100 * cargadas / TOTAL)}%`;
   return t;
 }
+/* Modelos de profundidad: se cargan una vez y se guardan */
+const modelos = {}; let modeloActivo = null, nombreModelo = "small";
+async function cargarModelo(nombre) {
+  if (!modelos[nombre]) {
+    const g = await new GLTFLoader().loadAsync(ESCENA.modelos[nombre]);
+    let malla = null;
+    g.scene.traverse((o) => { if (o.isMesh) { o.material = materialModelo; o.frustumCulled = false; o.geometry.computeBoundsTree(); malla = o; } });
+    modelos[nombre] = { raiz: g.scene, malla };
+  }
+  mallaProfundidad.clear(); mallaProfundidad.add(modelos[nombre].raiz); mallaProfundidad.updateMatrixWorld(true);
+  modeloActivo = modelos[nombre].malla; nombreModelo = nombre;
+  document.querySelectorAll("[data-modelo]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.modelo === nombre)));
+  asentarToh();
+  const sl = suelo(letrero.position.x, letrero.position.z, 5); if (sl) letrero.position.y = sl.y;
+}
+
 /* Mipmaps generados aquí (versiones reducidas listas): evita gl.generateMipmap, que falla en algunas GPU */
 async function mipmapsDe(bmp) {
   const niveles = [bmp]; let w = bmp.width, h = bmp.height;
@@ -324,11 +351,7 @@ Promise.all([
     t.anisotropy = renderer.capabilities.getMaxAnisotropy();
     uniformsComunes.panorama.value = t;
   }),
-  new GLTFLoader().loadAsync(ESCENA.modelo).then((g) => {
-    g.scene.traverse((o) => { if (o.isMesh) { o.material = materialModelo; o.frustumCulled = false; } });
-    mallaProfundidad.add(g.scene);
-    cargadas++; estadoCarga.textContent = `Cargando escena… ${Math.round(100 * cargadas / TOTAL)}%`;
-  }),
+  cargarModelo("small").then(() => { cargadas++; estadoCarga.textContent = `Cargando escena… ${Math.round(100 * cargadas / TOTAL)}%`; }),
   textura("../temas/assets/marca/toh-frente.webp").then((t) => { t.colorSpace = THREE.SRGBColorSpace; t.generateMipmaps = false; t.minFilter = THREE.LinearFilter; texToh.frente = t; ponerTextura("frente"); }),
   textura("../temas/assets/marca/toh-saludo.webp").then((t) => { t.colorSpace = THREE.SRGBColorSpace; t.generateMipmaps = false; t.minFilter = THREE.LinearFilter; texToh.saludo = t; }),
 ]).then(() => { estadoCarga.textContent = "Listo."; botonEntrar.disabled = false; botonEntrar.focus(); })
@@ -402,18 +425,73 @@ function cantarPajaros(t) {
   }
 }
 
+/* ================= Terreno y colisiones ================= */
+const rayo = new THREE.Raycaster(); rayo.firstHitOnly = true;
+const ABAJO = new THREE.Vector3(0, -1, 0);
+const SUBIDA_MAX = 0.65, PENDIENTE_MIN = 0.55;   /* escalón máximo y |normal.y| mínima para caminar */
+let alturaObjetivo = 0;
+function usarModelo() { return modo === "profundidad" && modeloActivo; }
+function suelo(x, z, desdeY) {
+  if (!usarModelo()) return { y: 0, plano: 1 };
+  rayo.set(new THREE.Vector3(x, desdeY, z), ABAJO); rayo.far = 60;
+  const h = rayo.intersectObject(modeloActivo, false)[0];
+  if (!h) return null;
+  const n = h.face.normal.clone().transformDirection(h.object.matrixWorld);
+  return { y: h.point.y, plano: Math.abs(n.y) };
+}
+function asentarToh() {
+  const s = suelo(toh.position.x, toh.position.z, toh.position.y + 3);
+  if (s) { toh.position.y = s.y; alturaObjetivo = s.y; }
+}
+function puedePasar(desde, delta) {
+  const cand = desde.clone().add(delta);
+  if (!usarModelo()) {
+    const lim = ESCENA.limiteCaminar[modo];
+    if (Math.hypot(cand.x, cand.z) > lim) return null;
+    return { x: cand.x, z: cand.z, y: 0 };
+  }
+  const s = suelo(cand.x, cand.z, desde.y + SUBIDA_MAX + 0.1);
+  if (!s || s.y - desde.y > SUBIDA_MAX || s.plano < PENDIENTE_MIN) return null;   /* sin piso, escalón alto o pendiente = pared */
+  // pared a la altura del cuerpo
+  rayo.set(new THREE.Vector3(desde.x, desde.y + 0.55, desde.z), delta.clone().normalize()); rayo.far = delta.length() + 0.25;
+  const w = rayo.intersectObject(modeloActivo, false)[0];
+  if (w) { const n = w.face.normal.clone().transformDirection(w.object.matrixWorld); if (Math.abs(n.y) < PENDIENTE_MIN) return null; }
+  return { x: cand.x, z: cand.z, y: s.y };
+}
+function mover(delta) {
+  const intentos = [delta, new THREE.Vector3(delta.x, 0, 0), new THREE.Vector3(0, 0, delta.z)];   /* deslizar a lo largo de paredes */
+  for (const d of intentos) {
+    if (d.lengthSq() < 1e-8) continue;
+    const ok = puedePasar(toh.position, d);
+    if (ok) { toh.position.x = ok.x; toh.position.z = ok.z; alturaObjetivo = ok.y; return true; }
+  }
+  return false;
+}
+
 /* ================= Cámara en tercera persona ================= */
 const orbita = { angulo: ESCENA.anguloInicial, inclinacion: 0.28, distancia: 4.2 };
 let modo = "profundidad";
 function actualizarCamara() {
-  const obj = new THREE.Vector3(toh.position.x, 0.9, toh.position.z);
-  camara.position.set(
-    obj.x + orbita.distancia * Math.sin(orbita.angulo) * Math.cos(orbita.inclinacion),
-    Math.max(0.3, obj.y + orbita.distancia * Math.sin(orbita.inclinacion)),
-    obj.z + orbita.distancia * Math.cos(orbita.angulo) * Math.cos(orbita.inclinacion));
-  const lim = modo === "profundidad" ? 7 : 11, r = Math.hypot(camara.position.x, camara.position.z);
-  if (r > lim) { camara.position.x *= lim / r; camara.position.z *= lim / r; }
-  camara.lookAt(obj);
+  const obj = new THREE.Vector3(toh.position.x, toh.position.y + 0.9, toh.position.z);
+  const inc = orbita.inclinacion, incPos = Math.max(inc, -0.12);   /* al mirar arriba la cámara baja, no se entierra */
+  const dir = new THREE.Vector3(Math.sin(orbita.angulo) * Math.cos(incPos), Math.sin(incPos), Math.cos(orbita.angulo) * Math.cos(incPos)).normalize();
+  let dist = orbita.distancia;
+  if (usarModelo()) {   /* si una roca o pared queda entre Toh y la cámara, la cámara se acerca */
+    rayo.set(obj, dir); rayo.far = dist;
+    const h = rayo.intersectObject(modeloActivo, false)[0];
+    if (h) dist = Math.max(0.5, h.distance - 0.3);
+  }
+  camara.position.copy(obj).addScaledVector(dir, dist);
+  if (usarModelo()) {
+    const s = suelo(camara.position.x, camara.position.z, camara.position.y + 0.6);
+    if (s && camara.position.y < s.y + 0.35) camara.position.y = s.y + 0.35;
+  } else {
+    camara.position.y = Math.max(0.3, camara.position.y);
+    const r = Math.hypot(camara.position.x, camara.position.z); if (r > 11) { camara.position.x *= 11 / r; camara.position.z *= 11 / r; }
+  }
+  const mirar = obj.clone();
+  if (inc < 0) mirar.y += Math.tan(Math.min(-inc, 1.25)) * dist;   /* inclinación negativa: la vista sube hacia el cielo */
+  camara.lookAt(mirar);
   skybox.position.copy(camara.position); centroSky.copy(camara.position);
 }
 
@@ -427,14 +505,17 @@ let arrastre = null, destino = null;
 lienzo.addEventListener("pointerdown", (e) => { arrastre = { x: e.clientX, y: e.clientY, movio: false }; lienzo.setPointerCapture(e.pointerId); });
 lienzo.addEventListener("pointermove", (e) => { if (!arrastre) return;
   const dx = e.clientX - arrastre.x, dy = e.clientY - arrastre.y; if (Math.abs(dx) + Math.abs(dy) > 4) arrastre.movio = true;
-  orbita.angulo -= dx * 0.005; orbita.inclinacion = THREE.MathUtils.clamp(orbita.inclinacion + dy * 0.004, 0.02, 1.2);
+  orbita.angulo -= dx * 0.005; orbita.inclinacion = THREE.MathUtils.clamp(orbita.inclinacion + dy * 0.004, -1.25, 1.2);
   arrastre.x = e.clientX; arrastre.y = e.clientY; });
 const ray = new THREE.Raycaster(), puntero = new THREE.Vector2();
 lienzo.addEventListener("pointerup", (e) => {
   if (arrastre && !arrastre.movio) {
     puntero.set((e.clientX / innerWidth) * 2 - 1, -(e.clientY / innerHeight) * 2 + 1); ray.setFromCamera(puntero, camara);
     if (ray.intersectObject(tablero).length) dialogo.showModal();
-    else { const g = ray.intersectObject(pisoClic)[0]; if (g) destino = new THREE.Vector3(g.point.x, 0, g.point.z); }
+    else {
+      const g = (usarModelo() && ray.intersectObject(modeloActivo, false)[0]) || ray.intersectObject(pisoClic)[0];
+      if (g) destino = new THREE.Vector3(g.point.x, 0, g.point.z);
+    }
   }
   arrastre = null; });
 lienzo.addEventListener("wheel", (e) => { orbita.distancia = THREE.MathUtils.clamp(orbita.distancia + e.deltaY * 0.004, 1.8, 8); }, { passive: true });
@@ -450,11 +531,20 @@ function ponerModo(m) {
   document.querySelectorAll("[data-modo-escena]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.modoEscena === m)));
   const lim = ESCENA.limiteCaminar[m], r = Math.hypot(toh.position.x, toh.position.z);
   if (r > lim) { toh.position.x *= lim / r; toh.position.z *= lim / r; }
+  if (m === "profundidad") asentarToh(); else { toh.position.y = 0; alturaObjetivo = 0; }
   const frases = { profundidad: "Ahora las rocas tienen volumen. ¡Pasa detrás de ellas!", proyeccion: "Esta es la forma simple de la primera versión.",
     esfera: "Camina hacia la orilla: verás cómo se estira la esfera.", skybox: "En el skybox el fondo nunca cambia: parezco flotar." };
   decir(frases[m], 4000);
 }
 document.querySelectorAll("[data-modo-escena]").forEach((b) => b.addEventListener("click", () => ponerModo(b.dataset.modoEscena)));
+document.querySelectorAll("[data-modelo]").forEach((b) => b.addEventListener("click", () => {
+  b.textContent = b.dataset.modelo === "large" ? "Cargando…" : b.textContent;
+  cargarModelo(b.dataset.modelo).then(() => {
+    document.querySelector('[data-modelo="large"]').textContent = "Large · experimental";
+    if (modo !== "profundidad") ponerModo("profundidad");
+    decir(b.dataset.modelo === "large" ? "Profundidad con el modelo Large (uso no comercial)." : "Profundidad con el modelo Small (uso comercial).", 3500);
+  });
+}));
 const bSonido = document.getElementById("sonido");
 bSonido.addEventListener("click", () => { const on = bSonido.getAttribute("aria-pressed") !== "true";
   bSonido.setAttribute("aria-pressed", String(on)); bSonido.textContent = on ? "🔊 Sonido" : "🔇 Silencio"; oyente.setMasterVolume(on ? 1 : 0); });
@@ -492,11 +582,11 @@ function bucle() {
   if (destino) { const d = destino.clone().sub(toh.position); d.y = 0; if (d.length() < 0.15) destino = null; else mov.copy(d); }
   const caminando = mov.lengthSq() > 0;
   if (caminando) {
-    mov.normalize().multiplyScalar(2.4 * dt); toh.position.add(mov);
-    const lim = ESCENA.limiteCaminar[modo], r = Math.hypot(toh.position.x, toh.position.z);
-    if (r > lim) { toh.position.x *= lim / r; toh.position.z *= lim / r; destino = null; }
+    mov.normalize().multiplyScalar(2.4 * dt);
+    if (!mover(mov)) destino = null;
     tQuieto = t; ponerTextura("frente");
   } else if (t - tQuieto > 2.5) ponerTextura("saludo");
+  toh.position.y += (alturaObjetivo - toh.position.y) * Math.min(1, dt * 14);   /* sube y baja con el terreno */
   spriteToh.position.y = caminando && animar ? Math.abs(Math.sin(t * 10)) * 0.12 : 0;
   const dist = Math.hypot(toh.position.x - letrero.position.x, toh.position.z - letrero.position.z);
   const ahora = dist < 2.2;
@@ -506,7 +596,7 @@ function bucle() {
   renderer.render(escena, camara);
   if (!globo.hidden) {
     if (performance.now() > tGlobo) globo.hidden = true;
-    const p = new THREE.Vector3(toh.position.x, 1.35, toh.position.z).project(camara);
+    const p = new THREE.Vector3(toh.position.x, toh.position.y + 1.35, toh.position.z).project(camara);
     globo.style.left = ((p.x + 1) / 2 * innerWidth) + "px"; globo.style.top = ((1 - p.y) / 2 * innerHeight) + "px";
   }
   requestAnimationFrame(bucle);
@@ -518,7 +608,9 @@ globo.hidden = true;
 bucle();
 if (URL_PARAMS.has("depurar")) setTimeout(() => {
   console.warn("INFO " + JSON.stringify({ llamadas: renderer.info.render.calls, triangulos: renderer.info.render.triangles,
-    panorama: !!uniformsComunes.panorama.value, modelo: mallaProfundidad.children.length > 0 }));
+    panorama: !!uniformsComunes.panorama.value, modelo: !!modeloActivo, bvh: !!modeloActivo?.geometry.boundsTree,
+    toh: toh.position.toArray().map((x) => +x.toFixed(2)), letreroY: +letrero.position.y.toFixed(2),
+    pruebaMover: (() => { const antes = toh.position.clone(); const ok = mover(new THREE.Vector3(0.3, 0, 0)); const r = { ok, y: +toh.position.y.toFixed(2) }; toh.position.copy(antes); return r; })() }));
 }, 20000);
 </script>
 </body>
