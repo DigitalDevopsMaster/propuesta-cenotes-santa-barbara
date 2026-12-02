@@ -48,8 +48,8 @@
       <span>Mapa</span>
       <select id="mapa">
         <option value="gruta">Gruta con cascada</option>
-        <option value="hotel" data-local>Hotel (prueba)</option>
-        <option value="pit" data-local>Pit Cenote (prueba)</option>
+        <option value="hotel" data-local>Hotel (local)</option>
+        <option value="pit" data-local>Pit Cenote (local)</option>
       </select>
       <div class="fila" role="group" aria-label="Modelo de profundidad">
         <button type="button" data-modelo="small" aria-pressed="true">Small</button>
@@ -412,7 +412,7 @@ document.querySelectorAll("[data-modelo]").forEach((b) => b.addEventListener("cl
 marcar("[data-modelo]", "modelo", MODELO);
 $("mapa").value = MAPA;
 $("mapa").addEventListener("change", (e) => { const q = new URLSearchParams(location.search); q.set("mapa", e.target.value); location.search = q; });
-if (false) /* mapas de prueba visibles para la revisión de Felipe */ document.querySelectorAll("[data-local]").forEach((o) => o.remove());
+if (!/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) document.querySelectorAll("[data-local]").forEach((o) => o.remove());
 $("ver-prof").addEventListener("click", (e) => { verProf = !verProf; e.currentTarget.setAttribute("aria-pressed", String(verProf)); dibujarCapa(); });
 $("ver-zonas").addEventListener("click", (e) => { verZonas = !verZonas; e.currentTarget.setAttribute("aria-pressed", String(verZonas)); dibujarCapa(); });
 $("ver-textura").addEventListener("click", async (e) => {

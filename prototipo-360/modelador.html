@@ -41,7 +41,7 @@
   <div class="barra" role="toolbar" aria-label="Herramientas del modelador">
     <h1>Modelador</h1>
     <div class="grupo"><span>Mapa</span>
-      <select id="mapa"><option value="gruta">Gruta</option><option value="hotel" data-local>Hotel (prueba)</option><option value="pit" data-local>Pit (prueba)</option></select>
+      <select id="mapa"><option value="gruta">Gruta</option><option value="hotel" data-local>Hotel (local)</option><option value="pit" data-local>Pit (local)</option></select>
       <select id="modelo"><option value="small">Small</option><option value="large">Large</option></select>
     </div>
     <div class="grupo" role="group" aria-label="Seleccionar"><span>Seleccionar</span>
@@ -341,7 +341,7 @@ $("deshacer").addEventListener("click", deshacer); $("rehacer").addEventListener
 $("ver-ayuda").addEventListener("click", (e) => { const v = $("ayuda").hidden = !$("ayuda").hidden; e.currentTarget.setAttribute("aria-pressed", String(!v)); });
 $("mapa").value = MAPA; $("modelo").value = MODELO;
 for (const id of ["mapa", "modelo"]) $(id).addEventListener("change", () => { const q = new URLSearchParams(location.search); q.set("mapa", $("mapa").value); q.set("modelo", $("modelo").value); location.search = q; });
-if (false) /* mapas de prueba visibles para la revisión de Felipe */ document.querySelectorAll("[data-local]").forEach((o) => o.remove());
+if (!/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) document.querySelectorAll("[data-local]").forEach((o) => o.remove());
 $("textura").addEventListener("click", async (e) => {
   usarTextura = !usarTextura; e.currentTarget.setAttribute("aria-pressed", String(usarTextura));
   if (usarTextura && !matTextura) {

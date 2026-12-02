@@ -111,8 +111,8 @@
       <select id="selector-mapa">
         <option value="gruta">Gruta con cascada (foto 360)</option>
         <option value="inventado">Cenote inventado (3D)</option>
-        <option value="hotel" data-local>Hotel (foto 360, prueba)</option>
-        <option value="pit" data-local>Pit Cenote (foto 360, prueba)</option>
+        <option value="hotel" data-local>Hotel (foto 360, solo local)</option>
+        <option value="pit" data-local>Pit Cenote (foto 360, solo local)</option>
       </select>
     </label>
     <div class="modos" id="modos-foto" role="group" aria-label="Técnica de la escena">
@@ -775,7 +775,7 @@ const selectorMapa = document.getElementById("selector-mapa");
 selectorMapa.value = MAPA;
 selectorMapa.addEventListener("change", () => { const q = new URLSearchParams(location.search); q.set("mapa", selectorMapa.value); location.search = q.toString(); });
 /* los mapas con fotos de terceros solo existen en la copia local */
-if (false) /* mapas de prueba visibles para la revisión de Felipe */ selectorMapa.querySelectorAll("[data-local]").forEach((o) => o.remove());
+if (!/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) selectorMapa.querySelectorAll("[data-local]").forEach((o) => o.remove());
 if (!mapa3D && ESCENA.credito) document.getElementById("credito").textContent = ESCENA.credito;
 if (ESCENA.textoLetrero) {
   const tl = ESCENA.textoLetrero, dlg = document.getElementById("dialogo");
