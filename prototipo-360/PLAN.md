@@ -1,0 +1,32 @@
+# Plan nocturno · Recorrido 360 (2026-12-02)
+
+Estado: `[ ]` pendiente · `[~]` en curso · `[x]` hecho · `[-]` descartado (con motivo)
+
+## Decisiones tomadas
+- Mapas 2 (AirPano, Pit Cenote) y 3 (hotel de digital-editorial) usan fotos con derechos de terceros:
+  se trabajan **solo en local** (carpeta `local/`, fuera de git). No se publican.
+- Se mantiene el modelo Small (comercial) como predeterminado. **No descartar Large**: en cada mapa nuevo generar ambos (pedido del usuario).
+- No verificar visual en Chrome headless (decodificación aleatoria); validar con diagnóstico ?depurar.
+
+## Tareas (en orden de prioridad)
+1. [x] Física de Toh: gravedad, salto con barra espaciadora (y botón en celular), caer por bordes,
+       escalones, no atravesar caras (radio de colisión), anti-atasco.
+2. [x] Botón "Regresar a Toh" al punto seguro + regreso automático si sale del mapa o cae al vacío.
+3. [~] Toh 3D low poly (procedural, colores de la ilustración) + Toh 2D con caras según ángulo de cámara;
+       selector para comparar.
+4. [x] Mapa 1 inventado: cenote procedural 100% 3D, colisiones exactas.
+5. [ ] Mapa 3 hotel (local): descargar panorama, profundidad, malla gris con polígonos visibles (wireframe).
+6. [ ] Mapa 2 Pit Cenote (local): foto 360, modo nado/snorkel (flotar, sumergirse, tinte bajo el agua).
+7. [ ] Editor de mapas: pintar zonas caminables / no caminables / borrar (cielo), pincel de profundidad
+       (acercar/alejar), vista previa 3D en vivo y exportar.
+8. [ ] Sprites 2D de Toh con ComfyUI (vistas lateral/espalda) si los modelos instalados lo permiten.
+9. [ ] Inpainting de zonas no vistas con ComfyUI: evaluar; baja prioridad.
+10. [ ] Selector de mapas en el visor, publicar lo publicable, resumen para el usuario.
+
+## Bitácora
+- 01:50 Física lista: gravedad, salto (Espacio / botón), caída por bordes, resbalar en pendientes, empuje fuera de caras, punto seguro, regreso con R / botón y automático si sale del mapa. Simulación: salto 1.1 m y aterriza; caminata sigue la pendiente.
+- 02:00 ComfyUI arrancado (Flux Kontext Q4). Vista de lado de Toh generada (3.6 min, buena consistencia). Generando 3 vistas más en segundo plano.
+- 02:05 Toh 3D low poly procedural (toh3d.js) + selector 2D/3D + elección de vista 2D por ángulo cámara/rumbo con espejo.
+- 02:25 Mapa inventado listo (mapa-inventado.js, ?mapa=inventado): selva low poly, cenote con rampa en espiral, plataforma, agua, cascada con shader, raíces, rocas y árboles con colisión. Prueba: baja la rampa completa sin atorarse (y final -5.47). Bug corregido: un objeto de Three.js solo puede tener un padre (el terreno se "mudaba" al grupo de colisión).
+- 02:30 Letrero siempre de frente a la cámara; sin parpadeo en la plataforma. Selector de mapas en el panel (hotel y pit solo aparecen en localhost).
+- 02:35 El usuario dejó trabajos en ComfyUI: mis trabajos usan "front" (entran después del que corre, sin esperar los demás).

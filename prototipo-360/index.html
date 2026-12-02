@@ -13,6 +13,7 @@
 <link rel="stylesheet" href="../temas/compartido/base.css">
 <style>
   html, body { height: 100%; overflow: hidden; }
+  [hidden] { display: none !important; }
   #escena { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
   #escena:active { cursor: grabbing; }
 
@@ -58,6 +59,8 @@
   .interruptores { display: flex; flex-wrap: wrap; gap: .4rem; }
   .interruptores button { flex: 1 1 auto; min-height: 2.5rem; border-radius: 999px; border: 2px solid var(--color-borde-suave); background: transparent; color: var(--color-texto); font-weight: 800; font-size: .85rem; padding: 0 .8rem; }
   .interruptores button[aria-pressed="true"] { border-color: var(--color-cta-fondo); }
+  .ajuste-mapa { display: flex; flex-direction: column; gap: .3rem; font-size: .85rem; font-weight: 800; }
+  .ajuste-mapa select { min-height: 2.5rem; border-radius: .6rem; border: 2px solid var(--color-borde-suave); background: var(--color-fondo); color: var(--color-texto); padding: 0 .6rem; font: inherit; font-weight: 700; }
   .ayuda { font-size: .8rem; color: var(--color-texto-suave); display: flex; flex-direction: column; gap: .15rem; }
   .ayuda kbd { font-family: inherit; font-weight: 800; padding: 0 .35rem; border-radius: .3rem; border: 1px solid var(--color-borde); }
   .credito { font-size: .72rem !important; }
@@ -104,7 +107,15 @@
     <button type="button" class="panel__plegar" id="plegar" aria-expanded="true" aria-controls="panel-cuerpo">Ocultar</button>
   </div>
   <div class="panel__cuerpo" id="panel-cuerpo">
-    <div class="modos" role="group" aria-label="Técnica de la escena">
+    <label class="ajuste-mapa">Mapa
+      <select id="selector-mapa">
+        <option value="gruta">Gruta con cascada (foto 360)</option>
+        <option value="inventado">Cenote inventado (3D)</option>
+        <option value="hotel" data-local>Hotel (foto 360, solo local)</option>
+        <option value="pit" data-local>Pit Cenote (foto 360, solo local)</option>
+      </select>
+    </label>
+    <div class="modos" id="modos-foto" role="group" aria-label="Técnica de la escena">
       <button type="button" data-modo-escena="profundidad" aria-pressed="true"><strong>Con profundidad (v2)</strong><span>La foto deformada con su mapa de profundidad + skybox para el cielo.</span></button>
       <button type="button" data-modo-escena="proyeccion" aria-pressed="false"><strong>Forma simple (v1)</strong><span>Piso, cilindro y techo.</span></button>
       <button type="button" data-modo-escena="esfera" aria-pressed="false"><strong>Esfera fija</strong><span>Te acercas a la esfera y se deforma.</span></button>
@@ -114,6 +125,14 @@
       <button type="button" data-modelo="small" aria-pressed="true">Small · comercial</button>
       <button type="button" data-modelo="large" aria-pressed="false">Large · experimental</button>
     </div>
+    <div class="interruptores" role="group" aria-label="Estilo de Toh">
+      <button type="button" data-toh="2d" aria-pressed="true">Toh 2D</button>
+      <button type="button" data-toh="3d" aria-pressed="false">Toh 3D low poly</button>
+    </div>
+    <div class="interruptores">
+      <button type="button" id="regresar">↩ Regresar a Toh</button>
+      <button type="button" id="saltar">⤒ Saltar</button>
+    </div>
     <div class="interruptores">
       <button type="button" id="sonido" aria-pressed="true">🔊 Sonido</button>
       <button type="button" id="animacion" aria-pressed="true">⏸ Pausar animación</button>
@@ -122,9 +141,10 @@
       <span><kbd>W A S D</kbd> o flechas: caminar</span>
       <span>Toca o haz clic en el piso: ir ahí</span>
       <span>Arrastra: girar · Rueda: acercar</span>
+      <span><kbd>Espacio</kbd>: saltar · <kbd>R</kbd>: regresar al inicio</span>
       <span><kbd>E</kbd> o toca el letrero: leer</span>
     </div>
-    <p class="credito">Foto 360 de prueba: “Blue Grotto”, Greg Zaal · Poly Haven (CC0). Profundidad: Depth Anything V2 Small (Apache 2.0). Cascada animada y sonidos son provisionales, generados en el navegador.</p>
+    <p class="credito" id="credito">Foto 360 de prueba: “Blue Grotto”, Greg Zaal · Poly Haven (CC0). Profundidad: Depth Anything V2 Small (Apache 2.0). Cascada animada y sonidos son provisionales, generados en el navegador.</p>
     <a class="volver" href="../temas/">← Volver a las maquetas</a>
   </div>
 </aside>
@@ -157,6 +177,8 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { computeBoundsTree, acceleratedRaycast } from "three-mesh-bvh";
 THREE.BufferGeometry.prototype.computeBoundsTree = computeBoundsTree;   /* raycast rápido contra el modelo */
 THREE.Mesh.prototype.raycast = acceleratedRaycast;
+import { crearToh3D } from "./toh3d.js";
+import { crearMapaInventado } from "./mapa-inventado.js";
 
 /* ================= Configuración de la escena =================
    En el producto esto vendrá de un archivo por escena (JSON). */
@@ -172,6 +194,7 @@ const ESCENA = {
   limiteCaminar: { profundidad: 25, proyeccion: 10, esfera: 10, skybox: 10 },
 };
 const URL_PARAMS = new URLSearchParams(location.search);
+const MAPA = URL_PARAMS.get("mapa") || "gruta";   /* gruta (foto) · inventado (3D) · hotel y pit (solo local) */
 
 const lienzo = document.getElementById("escena");
 const renderer = new THREE.WebGLRenderer({ canvas: lienzo, antialias: true });
@@ -276,10 +299,31 @@ sombra.rotation.x = -Math.PI / 2; sombra.position.y = 0.02; toh.add(sombra);
 const texToh = {};
 const spriteToh = new THREE.Sprite(new THREE.SpriteMaterial({ transparent: true }));
 spriteToh.center.set(0.5, 0); toh.add(spriteToh);
-function ponerTextura(nombre) {
-  const t = texToh[nombre]; if (!t || spriteToh.material.map === t) return;
-  spriteToh.material.map = t; spriteToh.material.needsUpdate = true;
-  const alto = 1.1; spriteToh.scale.set(alto * t.image.width / t.image.height, alto, 1);
+let espejo = 1;
+function ponerTextura(nombre, voltear = 1) {
+  const t = texToh[nombre] || texToh.frente; if (!t) return;
+  if (spriteToh.material.map !== t) { spriteToh.material.map = t; spriteToh.material.needsUpdate = true; }
+  const alto = 1.1; espejo = voltear;
+  spriteToh.scale.set(alto * t.image.width / t.image.height * voltear, alto, 1);
+}
+/* Toh 3D low poly */
+const toh3d = crearToh3D(THREE); toh.add(toh3d.grupo); toh3d.grupo.visible = false;
+escena.add(new THREE.HemisphereLight(0xfff6e0, 0x3a4a3a, 1.7));
+const sol = new THREE.DirectionalLight(0xffffff, 1.4); sol.position.set(4, 8, 3); escena.add(sol);
+let estiloToh = "2d";
+function ponerEstiloToh(e) {
+  estiloToh = e; spriteToh.visible = e === "2d"; toh3d.grupo.visible = e === "3d"; sombra.visible = true;
+  document.querySelectorAll("[data-toh]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.toh === e)));
+}
+/* Vista 2D según el ángulo entre hacia dónde mira Toh y la cámara */
+const VISTAS = ["espalda", "tres_cuartos_espalda", "lado", "tres_cuartos", "frente"];
+function vista2D() {
+  const r = toh3d.rumbo(), f = new THREE.Vector3(Math.sin(r), 0, Math.cos(r));
+  const c = new THREE.Vector3(toh.position.x - camara.position.x, 0, toh.position.z - camara.position.z).normalize();
+  const angulo = Math.acos(THREE.MathUtils.clamp(f.dot(c), -1, 1));          /* 0 = de espaldas a la cámara, π = de frente */
+  const derechaPantalla = new THREE.Vector3(-c.z, 0, c.x);
+  const voltear = f.dot(derechaPantalla) > 0 ? -1 : 1;                         /* las vistas miran a la izquierda: espejo si mira a la derecha */
+  return { nombre: VISTAS[Math.min(4, Math.round(angulo / (Math.PI / 4)))], voltear };
 }
 
 /* ================= Letrero ================= */
@@ -309,7 +353,7 @@ const botonEntrar = document.getElementById("entrar");
 /* Carga con fetch + createImageBitmap: decodifica fuera del hilo principal, no depende de <img>
    y permite pedir los bytes del mapa de profundidad sin conversión de color. */
 let cargadas = 0;
-const TOTAL = 4;
+const TOTAL = 8;
 async function textura(url, { datos = false } = {}) {
   const r = await fetch(url);
   if (!r.ok) throw new Error(url + " → " + r.status);
@@ -343,7 +387,21 @@ async function mipmapsDe(bmp) {
   }
   return niveles;
 }
-Promise.all([
+let mapa3D = null;
+if (MAPA === "inventado") {
+  mapa3D = crearMapaInventado(THREE);
+  Object.assign(ESCENA.inicioToh, mapa3D.inicio); ESCENA.anguloInicial = mapa3D.anguloInicial;
+  toh.position.set(mapa3D.inicio.x, 0, mapa3D.inicio.z);
+  letrero.position.set(mapa3D.letrero.x, 0, mapa3D.letrero.z); letrero.lookAt(0, -5.5, 0);
+  escena.add(mapa3D.cielo);
+}
+const cargas = mapa3D ? [Promise.resolve().then(() => {
+  mapa3D.colision.traverse((o) => { if (o.isMesh) o.geometry.computeBoundsTree(); });
+  mallaProfundidad.clear(); mallaProfundidad.add(mapa3D.grupo); mallaProfundidad.updateMatrixWorld(true);
+  modeloActivo = mapa3D.colision; asentarToh();
+  const sl = suelo(letrero.position.x, letrero.position.z, 2); if (sl) letrero.position.y = sl.y;
+  cargadas += 2;
+})] : [
   textura(ESCENA.panorama).then(async (t) => {
     t.colorSpace = THREE.NoColorSpace; /* se decodifica en el shader */ t.wrapS = THREE.RepeatWrapping;
     t.generateMipmaps = false;
@@ -352,7 +410,13 @@ Promise.all([
     uniformsComunes.panorama.value = t;
   }),
   cargarModelo("small").then(() => { cargadas++; estadoCarga.textContent = `Cargando escena… ${Math.round(100 * cargadas / TOTAL)}%`; }),
+];
+Promise.all([
+  ...cargas,
   textura("../temas/assets/marca/toh-frente.webp").then((t) => { t.colorSpace = THREE.SRGBColorSpace; t.generateMipmaps = false; t.minFilter = THREE.LinearFilter; texToh.frente = t; ponerTextura("frente"); }),
+  ...["tres_cuartos", "lado", "tres_cuartos_espalda", "espalda"].map((n) => textura(`assets/toh/${n}.webp`)
+    .then((t) => { t.colorSpace = THREE.SRGBColorSpace; t.generateMipmaps = false; t.minFilter = THREE.LinearFilter; texToh[n] = t; })
+    .catch(() => { cargadas++; })),   /* si falta una vista se usa la de frente */
   textura("../temas/assets/marca/toh-saludo.webp").then((t) => { t.colorSpace = THREE.SRGBColorSpace; t.generateMipmaps = false; t.minFilter = THREE.LinearFilter; texToh.saludo = t; }),
 ]).then(() => { estadoCarga.textContent = "Listo."; botonEntrar.disabled = false; botonEntrar.focus(); })
   .catch((e) => { console.error("No se pudo cargar: " + e.message); estadoCarga.textContent = "No se pudo cargar la escena. Recarga la página."; });
@@ -401,7 +465,7 @@ function iniciarSonido() {
   };
   const filtro = (tipo, frec, q = 0.7) => { const f = ctx.createBiquadFilter(); f.type = tipo; f.frequency.value = frec; f.Q.value = q; return f; };
   // Cascada: ruido grave y ancho, ubicado en la cascada real de la foto
-  const posCascada = centroCaptura.clone().add(direccionDe((ESCENA.cascada.u0 + ESCENA.cascada.u1) / 2, (ESCENA.cascada.v0 + ESCENA.cascada.v1) / 2).multiplyScalar(ESCENA.cascada.distancia));
+  const posCascada = mapa3D ? mapa3D.fuentes.cascada : centroCaptura.clone().add(direccionDe((ESCENA.cascada.u0 + ESCENA.cascada.u1) / 2, (ESCENA.cascada.v0 + ESCENA.cascada.v1) / 2).multiplyScalar(ESCENA.cascada.distancia));
   fuente(posCascada, ruido(ctx, 6, 4), 2.4, [filtro("highpass", 120), filtro("lowpass", 2200)], 3);
   // Arroyo: más agudo y cercano
   const posArroyo = centroCaptura.clone().add(direccionDe(ESCENA.arroyo.u, ESCENA.arroyo.v).multiplyScalar(ESCENA.arroyo.distancia));
@@ -425,47 +489,86 @@ function cantarPajaros(t) {
   }
 }
 
-/* ================= Terreno y colisiones ================= */
+/* ================= Terreno, física y colisiones ================= */
 const rayo = new THREE.Raycaster(); rayo.firstHitOnly = true;
 const ABAJO = new THREE.Vector3(0, -1, 0);
-const SUBIDA_MAX = 0.65, PENDIENTE_MIN = 0.55;   /* escalón máximo y |normal.y| mínima para caminar */
-let alturaObjetivo = 0;
+const FISICA = { escalon: 0.45, pendiente: 0.55, radio: 0.3, gravedad: 20, salto: 6.8, velocidad: 2.6 };
+const estado = { vy: 0, enSuelo: true, seguro: new THREE.Vector3() };
+let alturaObjetivo = 0;   /* se conserva por compatibilidad con otros modos */
 function usarModelo() { return modo === "profundidad" && modeloActivo; }
+function normalMundo(h) { return h.face.normal.clone().transformDirection(h.object.matrixWorld); }
 function suelo(x, z, desdeY) {
   if (!usarModelo()) return { y: 0, plano: 1 };
-  rayo.set(new THREE.Vector3(x, desdeY, z), ABAJO); rayo.far = 60;
-  const h = rayo.intersectObject(modeloActivo, false)[0];
-  if (!h) return null;
-  const n = h.face.normal.clone().transformDirection(h.object.matrixWorld);
-  return { y: h.point.y, plano: Math.abs(n.y) };
+  rayo.set(new THREE.Vector3(x, desdeY, z), ABAJO); rayo.far = 80;
+  const h = rayo.intersectObject(modeloActivo, true)[0];
+  return h ? { y: h.point.y, plano: Math.abs(normalMundo(h).y) } : null;
 }
+function puntoInicio() { return new THREE.Vector3(ESCENA.inicioToh.x, 0, ESCENA.inicioToh.z); }
 function asentarToh() {
-  const s = suelo(toh.position.x, toh.position.z, toh.position.y + 3);
-  if (s) { toh.position.y = s.y; alturaObjetivo = s.y; }
+  const s = suelo(toh.position.x, toh.position.z, toh.position.y + 3) || suelo(toh.position.x, toh.position.z, 30);
+  if (s) { toh.position.y = s.y; estado.vy = 0; estado.enSuelo = true; estado.seguro.copy(toh.position); }
 }
-function puedePasar(desde, delta) {
-  const cand = desde.clone().add(delta);
-  if (!usarModelo()) {
-    const lim = ESCENA.limiteCaminar[modo];
-    if (Math.hypot(cand.x, cand.z) > lim) return null;
-    return { x: cand.x, z: cand.z, y: 0 };
+function regresarToh(mensaje) {
+  toh.position.copy(puntoInicio()); toh.position.y = 3; estado.vy = 0; destino = null;
+  asentarToh(); if (mensaje) decir(mensaje, 3000);
+}
+/* Paredes: rayos horizontales a dos alturas; empujan a Toh fuera de cualquier cara cercana */
+const DIRS8 = Array.from({ length: 8 }, (_, i) => new THREE.Vector3(Math.cos(i * Math.PI / 4), 0, Math.sin(i * Math.PI / 4)));
+function empujarFueraDeParedes() {
+  if (!usarModelo()) return;
+  for (const alto of [0.35, 0.85]) for (const d of DIRS8) {
+    rayo.set(new THREE.Vector3(toh.position.x, toh.position.y + alto, toh.position.z), d); rayo.far = FISICA.radio;
+    const h = rayo.intersectObject(modeloActivo, true)[0];
+    if (h && Math.abs(normalMundo(h).y) < FISICA.pendiente) {
+      const meter = FISICA.radio - h.distance;
+      toh.position.x -= d.x * meter; toh.position.z -= d.z * meter;
+    }
   }
-  const s = suelo(cand.x, cand.z, desde.y + SUBIDA_MAX + 0.1);
-  if (!s || s.y - desde.y > SUBIDA_MAX || s.plano < PENDIENTE_MIN) return null;   /* sin piso, escalón alto o pendiente = pared */
-  // pared a la altura del cuerpo
-  rayo.set(new THREE.Vector3(desde.x, desde.y + 0.55, desde.z), delta.clone().normalize()); rayo.far = delta.length() + 0.25;
-  const w = rayo.intersectObject(modeloActivo, false)[0];
-  if (w) { const n = w.face.normal.clone().transformDirection(w.object.matrixWorld); if (Math.abs(n.y) < PENDIENTE_MIN) return null; }
-  return { x: cand.x, z: cand.z, y: s.y };
 }
-function mover(delta) {
-  const intentos = [delta, new THREE.Vector3(delta.x, 0, 0), new THREE.Vector3(0, 0, delta.z)];   /* deslizar a lo largo de paredes */
-  for (const d of intentos) {
-    if (d.lengthSq() < 1e-8) continue;
-    const ok = puedePasar(toh.position, d);
-    if (ok) { toh.position.x = ok.x; toh.position.z = ok.z; alturaObjetivo = ok.y; return true; }
+function bloqueaPared(desde, delta) {
+  if (!usarModelo()) return false;
+  const dir = delta.clone().normalize();
+  for (const alto of [0.35, 0.85]) {
+    rayo.set(new THREE.Vector3(desde.x, desde.y + alto, desde.z), dir); rayo.far = delta.length() + FISICA.radio;
+    const h = rayo.intersectObject(modeloActivo, true)[0];
+    if (h && Math.abs(normalMundo(h).y) < FISICA.pendiente) return true;
   }
   return false;
+}
+function puedePasar(desde, delta) {
+  const c = desde.clone().add(delta);
+  if (!usarModelo()) return Math.hypot(c.x, c.z) <= ESCENA.limiteCaminar[modo];
+  if (bloqueaPared(desde, delta)) return false;
+  const s = suelo(c.x, c.z, desde.y + FISICA.escalon + 0.05);
+  if (!s) return true;                                   /* nada abajo: puede caer (y si sale del mapa, regresa) */
+  if (s.y > desde.y + FISICA.escalon) return false;      /* escalón demasiado alto */
+  if (s.y > desde.y + 0.05 && s.plano < FISICA.pendiente) return false;   /* subir una pendiente empinada */
+  return true;                                           /* más bajo: camina y si es mucho, cae */
+}
+function mover(delta) {
+  for (const d of [delta, new THREE.Vector3(delta.x, 0, 0), new THREE.Vector3(0, 0, delta.z)]) {   /* deslizar en paredes */
+    if (d.lengthSq() < 1e-8) continue;
+    if (puedePasar(toh.position, d)) { toh.position.x += d.x; toh.position.z += d.z; return true; }
+  }
+  return false;
+}
+function saltar() { if (estado.enSuelo) { estado.vy = FISICA.salto; estado.enSuelo = false; } }
+function fisica(dt) {
+  empujarFueraDeParedes();
+  estado.vy -= FISICA.gravedad * dt;
+  let y = toh.position.y + estado.vy * dt;
+  const s = suelo(toh.position.x, toh.position.z, toh.position.y + FISICA.escalon + 0.05);
+  if (s && y <= s.y && estado.vy <= 0) {
+    if (s.plano < FISICA.pendiente) {        /* pendiente empinada: resbala hacia abajo */
+      y = s.y; estado.vy = 0; estado.enSuelo = false;
+      const n = new THREE.Vector3(); rayo.set(new THREE.Vector3(toh.position.x, toh.position.y + 0.3, toh.position.z), ABAJO); rayo.far = 2;
+      const h = rayo.intersectObject(modeloActivo, true)[0];
+      if (h) { n.copy(normalMundo(h)); if (n.y < 0) n.negate(); toh.position.x += n.x * dt * 2; toh.position.z += n.z * dt * 2; }
+    } else { y = s.y; estado.vy = 0; estado.enSuelo = true; }
+  } else estado.enSuelo = false;
+  toh.position.y = y;
+  if (estado.enSuelo && s && s.plano >= 0.8) estado.seguro.copy(toh.position);
+  if (toh.position.y < -15 || Math.hypot(toh.position.x, toh.position.z) > 60) regresarToh("¡Uy! Me salí del mapa. Regreso al inicio.");
 }
 
 /* ================= Cámara en tercera persona ================= */
@@ -478,7 +581,7 @@ function actualizarCamara() {
   let dist = orbita.distancia;
   if (usarModelo()) {   /* si una roca o pared queda entre Toh y la cámara, la cámara se acerca */
     rayo.set(obj, dir); rayo.far = dist;
-    const h = rayo.intersectObject(modeloActivo, false)[0];
+    const h = rayo.intersectObject(modeloActivo, true)[0];
     if (h) dist = Math.max(0.5, h.distance - 0.3);
   }
   camara.position.copy(obj).addScaledVector(dir, dist);
@@ -499,7 +602,9 @@ function actualizarCamara() {
 const teclas = new Set();
 const dialogo = document.getElementById("dialogo");
 addEventListener("keydown", (e) => { if (dialogo.open || !document.getElementById("inicio").hidden) return;
-  teclas.add(e.key.toLowerCase()); if (e.key.toLowerCase() === "e" && cerca) dialogo.showModal(); });
+  teclas.add(e.key.toLowerCase()); if (e.key.toLowerCase() === "e" && cerca) dialogo.showModal();
+  if (e.code === "Space") { e.preventDefault(); saltar(); }
+  if (e.key.toLowerCase() === "r") regresarToh("De vuelta al inicio."); });
 addEventListener("keyup", (e) => teclas.delete(e.key.toLowerCase()));
 let arrastre = null, destino = null;
 lienzo.addEventListener("pointerdown", (e) => { arrastre = { x: e.clientX, y: e.clientY, movio: false }; lienzo.setPointerCapture(e.pointerId); });
@@ -513,13 +618,16 @@ lienzo.addEventListener("pointerup", (e) => {
     puntero.set((e.clientX / innerWidth) * 2 - 1, -(e.clientY / innerHeight) * 2 + 1); ray.setFromCamera(puntero, camara);
     if (ray.intersectObject(tablero).length) dialogo.showModal();
     else {
-      const g = (usarModelo() && ray.intersectObject(modeloActivo, false)[0]) || ray.intersectObject(pisoClic)[0];
+      const g = (usarModelo() && ray.intersectObject(modeloActivo, true)[0]) || ray.intersectObject(pisoClic)[0];
       if (g) destino = new THREE.Vector3(g.point.x, 0, g.point.z);
     }
   }
   arrastre = null; });
 lienzo.addEventListener("wheel", (e) => { orbita.distancia = THREE.MathUtils.clamp(orbita.distancia + e.deltaY * 0.004, 1.8, 8); }, { passive: true });
 document.getElementById("leer").addEventListener("click", () => dialogo.showModal());
+document.querySelectorAll("[data-toh]").forEach((b) => b.addEventListener("click", () => ponerEstiloToh(b.dataset.toh)));
+document.getElementById("regresar").addEventListener("click", () => regresarToh("De vuelta al inicio."));
+document.getElementById("saltar").addEventListener("click", () => saltar());
 
 /* ================= Interfaz ================= */
 const globo = document.getElementById("globo"); let tGlobo = 0;
@@ -527,11 +635,11 @@ function decir(texto, ms) { globo.textContent = texto; globo.hidden = false; tGl
 function ponerModo(m) {
   modo = m;
   mallaProfundidad.visible = m === "profundidad"; grupoV1.visible = m === "proyeccion"; esferaFija.visible = m === "esfera";
-  skybox.visible = true;
+  skybox.visible = !mapa3D;
   document.querySelectorAll("[data-modo-escena]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.modoEscena === m)));
   const lim = ESCENA.limiteCaminar[m], r = Math.hypot(toh.position.x, toh.position.z);
   if (r > lim) { toh.position.x *= lim / r; toh.position.z *= lim / r; }
-  if (m === "profundidad") asentarToh(); else { toh.position.y = 0; alturaObjetivo = 0; }
+  if (m === "profundidad") asentarToh(); else { toh.position.y = 0; estado.vy = 0; }
   const frases = { profundidad: "Ahora las rocas tienen volumen. ¡Pasa detrás de ellas!", proyeccion: "Esta es la forma simple de la primera versión.",
     esfera: "Camina hacia la orilla: verás cómo se estira la esfera.", skybox: "En el skybox el fondo nunca cambia: parezco flotar." };
   decir(frases[m], 4000);
@@ -563,6 +671,14 @@ botonEntrar.addEventListener("click", () => {
   decir("¡Hola! Soy Toh. ¿Escuchas la cascada? Camina hacia ella.", 4500);
 });
 if (URL_PARAMS.has("sininicio")) { document.getElementById("inicio").hidden = true; }
+if (URL_PARAMS.get("toh")) { const [x, z, ang] = URL_PARAMS.get("toh").split(",").map(Number); ESCENA.inicioToh.x = x; ESCENA.inicioToh.z = z; toh.position.set(x, 0, z); if (!isNaN(ang)) orbita.angulo = ang; }
+const selectorMapa = document.getElementById("selector-mapa");
+selectorMapa.value = MAPA;
+selectorMapa.addEventListener("change", () => { const q = new URLSearchParams(location.search); q.set("mapa", selectorMapa.value); location.search = q.toString(); });
+/* los mapas con fotos de terceros solo existen en la copia local */
+if (!/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) selectorMapa.querySelectorAll("[data-local]").forEach((o) => o.remove());
+if (mapa3D) { document.getElementById("credito").textContent = "Mapa 100% 3D generado por código: geometría y colisiones exactas. Sonidos provisionales generados en el navegador.";
+  document.getElementById("modos-foto").hidden = true; document.querySelectorAll("[data-modelo]").forEach((b) => b.parentElement.hidden = true); }
 
 /* ================= Bucle ================= */
 let cerca = false, tQuieto = 0;
@@ -570,7 +686,7 @@ const avisoAccion = document.getElementById("aviso-accion");
 const reloj = new THREE.Clock();
 function bucle() {
   const dt = Math.min(reloj.getDelta(), 0.05), t = reloj.elapsedTime;
-  if (animar) uniformsComunes.tiempo.value += dt;
+  if (animar) { uniformsComunes.tiempo.value += dt; if (mapa3D) mapa3D.actualizar(uniformsComunes.tiempo.value); }
   const adelante = new THREE.Vector3(-Math.sin(orbita.angulo), 0, -Math.cos(orbita.angulo));
   const derecha = new THREE.Vector3(-adelante.z, 0, adelante.x);
   const mov = new THREE.Vector3();
@@ -582,17 +698,23 @@ function bucle() {
   if (destino) { const d = destino.clone().sub(toh.position); d.y = 0; if (d.length() < 0.15) destino = null; else mov.copy(d); }
   const caminando = mov.lengthSq() > 0;
   if (caminando) {
-    mov.normalize().multiplyScalar(2.4 * dt);
+    mov.normalize().multiplyScalar(FISICA.velocidad * dt);
     if (!mover(mov)) destino = null;
-    tQuieto = t; ponerTextura("frente");
-  } else if (t - tQuieto > 2.5) ponerTextura("saludo");
-  toh.position.y += (alturaObjetivo - toh.position.y) * Math.min(1, dt * 14);   /* sube y baja con el terreno */
-  spriteToh.position.y = caminando && animar ? Math.abs(Math.sin(t * 10)) * 0.12 : 0;
+    tQuieto = t;
+  }
+  toh3d.actualizar(t, dt, caminando ? mov : null, !estado.enSuelo, animar);
+  if (estiloToh === "2d") {
+    if (!caminando && t - tQuieto > 2.5) ponerTextura("saludo");
+    else { const v = vista2D(); ponerTextura(v.nombre, v.voltear); }
+  }
+  fisica(dt);
+  spriteToh.position.y = caminando && animar && estado.enSuelo ? Math.abs(Math.sin(t * 10)) * 0.12 : 0;
   const dist = Math.hypot(toh.position.x - letrero.position.x, toh.position.z - letrero.position.z);
   const ahora = dist < 2.2;
   if (ahora !== cerca) { cerca = ahora; avisoAccion.hidden = !cerca; if (cerca) decir("¡Mira, un letrero! Tócalo para leerlo.", 3000); }
   if (sonidoListo && animar) cantarPajaros(t);
   actualizarCamara();
+  letrero.rotation.set(0, Math.atan2(camara.position.x - letrero.position.x, camara.position.z - letrero.position.z), 0);   /* siempre legible */
   renderer.render(escena, camara);
   if (!globo.hidden) {
     if (performance.now() > tGlobo) globo.hidden = true;
@@ -608,9 +730,24 @@ globo.hidden = true;
 bucle();
 if (URL_PARAMS.has("depurar")) setTimeout(() => {
   console.warn("INFO " + JSON.stringify({ llamadas: renderer.info.render.calls, triangulos: renderer.info.render.triangles,
-    panorama: !!uniformsComunes.panorama.value, modelo: !!modeloActivo, bvh: !!modeloActivo?.geometry.boundsTree,
+    panorama: !!uniformsComunes.panorama.value, modelo: !!modeloActivo, bvh: modeloActivo?.isGroup ? "grupo" : !!modeloActivo?.geometry?.boundsTree,
     toh: toh.position.toArray().map((x) => +x.toFixed(2)), letreroY: +letrero.position.y.toFixed(2),
-    pruebaMover: (() => { const antes = toh.position.clone(); const ok = mover(new THREE.Vector3(0.3, 0, 0)); const r = { ok, y: +toh.position.y.toFixed(2) }; toh.position.copy(antes); return r; })() }));
+    enSuelo: estado.enSuelo, seguro: estado.seguro.toArray().map((x) => +x.toFixed(2)),
+    pruebaSalto: (() => { const y0 = toh.position.y; saltar(); let maxY = y0; for (let i = 0; i < 90; i++) { fisica(1 / 60); maxY = Math.max(maxY, toh.position.y); }
+      return { y0: +y0.toFixed(2), maxY: +maxY.toFixed(2), final: +toh.position.y.toFixed(2), enSuelo: estado.enSuelo }; })(),
+    pruebaCaminar: (() => { const p0 = toh.position.clone(); let pasos = 0; for (let i = 0; i < 120; i++) { if (mover(new THREE.Vector3(0.04, 0, 0))) pasos++; fisica(1 / 60); }
+      const r = { pasos, x: +toh.position.x.toFixed(2), y: +toh.position.y.toFixed(2) }; toh.position.copy(p0); asentarToh(); return r; })(),
+    pruebaRampa: mapa3D ? (() => {   /* baja caminando por el centro de la rampa en espiral */
+      const p0 = toh.position.clone(); let atorado = 0;
+      toh.position.set(10.5, 0, 0); asentarToh();
+      for (let k = 0; k <= 200; k++) {
+        const th = (k / 200) * (200 * Math.PI / 180), rc = 8.0 + (6.4 - 8.0) * (k / 200);
+        const meta = new THREE.Vector3(Math.cos(th) * rc, 0, Math.sin(th) * rc);
+        for (let i = 0; i < 40; i++) { const d = meta.clone().sub(toh.position); d.y = 0; if (d.length() < 0.1) break;
+          if (!mover(d.normalize().multiplyScalar(0.05))) { atorado++; break; } fisica(1 / 60); }
+      }
+      const r = { final: toh.position.toArray().map((x) => +x.toFixed(2)), atorado }; toh.position.copy(p0); asentarToh(); return r; })() : null,
+    pruebaMover: (() => { const antes = toh.position.clone(); const ok = mover(new THREE.Vector3(0.3, 0, 0)); const r = { ok }; toh.position.copy(antes); return r; })() }));
 }, 20000);
 </script>
 </body>
