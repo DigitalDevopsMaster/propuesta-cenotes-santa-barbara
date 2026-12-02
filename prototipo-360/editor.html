@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="es" data-modo="oscuro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Editor de mapas · Recorrido 360</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito+Sans:opsz,wght@6..12,400;6..12,700;6..12,800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../temas/compartido/marca.css">
+<link rel="stylesheet" href="../temas/compartido/semantico.css">
+<link rel="stylesheet" href="../temas/compartido/base.css">
+<style>
+  html, body { height: 100%; overflow: hidden; }
+  [hidden] { display: none !important; }
+  .editor { display: flex; height: 100%; }
+  .herramientas { flex: 0 0 300px; overflow: auto; padding: 1rem; display: flex; flex-direction: column; gap: .9rem;
+    background: var(--color-superficie); border-right: var(--borde-ancho) solid var(--color-borde-suave); }
+  .herramientas h1 { font-family: var(--fuente-titulo); font-size: 1.35rem; }
+  .bloque { display: flex; flex-direction: column; gap: .4rem; }
+  .bloque > span { font-size: .78rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--color-texto-suave); }
+  .fila { display: flex; flex-wrap: wrap; gap: .35rem; }
+  .fila button, .bloque select { flex: 1 1 auto; min-height: 2.3rem; border-radius: .55rem; border: 2px solid var(--color-borde-suave);
+    background: var(--color-fondo); color: var(--color-texto); font-weight: 800; font-size: .82rem; padding: 0 .5rem; }
+  .fila button[aria-pressed="true"] { border-color: var(--color-cta-fondo); background: var(--color-superficie-alta); }
+  .fila button.accion { background: var(--color-cta-fondo); color: var(--color-cta-texto); border-color: transparent; }
+  .bloque label { display: flex; flex-direction: column; gap: .2rem; font-size: .82rem; font-weight: 700; }
+  .bloque input[type=range] { accent-color: var(--marca-naranja-toh); }
+  .muestra { display: inline-block; width: .8rem; height: .8rem; border-radius: .2rem; vertical-align: -1px; margin-right: .3rem; }
+  .ayuda { font-size: .78rem; color: var(--color-texto-suave); line-height: 1.45; }
+  .area { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+  .lienzo2d { position: relative; flex: 1 1 55%; min-height: 0; background: var(--color-fondo); display: flex; align-items: center; justify-content: center; overflow: hidden; }
+  .lienzo2d canvas { position: absolute; max-width: 100%; max-height: 100%; touch-action: none; }
+  #pintura { cursor: crosshair; }
+  .lienzo3d { position: relative; flex: 1 1 45%; min-height: 0; border-top: var(--borde-ancho) solid var(--color-borde-suave); }
+  .lienzo3d canvas { width: 100%; height: 100%; display: block; cursor: grab; }
+  .etiqueta { position: absolute; left: .75rem; top: .6rem; z-index: 2; font-size: .78rem; font-weight: 800; padding: .2rem .6rem; border-radius: .4rem;
+    background: var(--color-velo-fuerte); color: var(--color-texto); pointer-events: none; }
+  .estado { font-size: .8rem; font-weight: 700; color: var(--color-acento); min-height: 1.2em; }
+</style>
+</head>
+<body>
+<div class="editor">
+  <aside class="herramientas" aria-label="Herramientas del editor">
+    <h1>Editor de mapas</h1>
+    <div class="bloque">
+      <span>Mapa</span>
+      <select id="mapa">
+        <option value="gruta">Gruta con cascada</option>
+        <option value="hotel" data-local>Hotel (local)</option>
+        <option value="pit" data-local>Pit Cenote (local)</option>
+      </select>
+      <div class="fila" role="group" aria-label="Modelo de profundidad">
+        <button type="button" data-modelo="small" aria-pressed="true">Small</button>
+        <button type="button" data-modelo="large" aria-pressed="false">Large</button>
+      </div>
+    </div>
+    <div class="bloque">
+      <span>Pintar zonas</span>
+      <div class="fila" role="group" aria-label="Herramienta">
+        <button type="button" data-herr="caminable"><i class="muestra" style="background:var(--marca-verde-identidad)"></i>Caminable</button>
+        <button type="button" data-herr="pared"><i class="muestra" style="background:var(--marca-naranja-toh)"></i>Pared</button>
+        <button type="button" data-herr="cielo"><i class="muestra" style="background:var(--marca-azul-agua)"></i>Cielo (borrar)</button>
+        <button type="button" data-herr="borrador">Borrador</button>
+      </div>
+    </div>
+    <div class="bloque">
+      <span>Profundidad</span>
+      <div class="fila" role="group" aria-label="Pincel de profundidad">
+        <button type="button" data-herr="acercar">Acercar</button>
+        <button type="button" data-herr="alejar">Alejar</button>
+        <button type="button" data-herr="piso">Aplanar al piso</button>
+        <button type="button" data-herr="suavizar">Suavizar</button>
+      </div>
+    </div>
+    <div class="bloque">
+      <label>Tamaño del pincel <input type="range" id="tam" min="4" max="200" value="40"></label>
+      <label>Intensidad <input type="range" id="fuerza" min="1" max="100" value="35"></label>
+    </div>
+    <div class="bloque">
+      <span>Ver</span>
+      <div class="fila">
+        <button type="button" id="ver-prof" aria-pressed="false">Profundidad</button>
+        <button type="button" id="ver-zonas" aria-pressed="true">Zonas</button>
+        <button type="button" id="ver-textura" aria-pressed="false">Textura en 3D</button>
+      </div>
+    </div>
+    <div class="bloque">
+      <span>Acciones</span>
+      <div class="fila">
+        <button type="button" id="deshacer">↶ Deshacer</button>
+        <button type="button" id="probar" class="accion">▶ Probar en el visor</button>
+      </div>
+      <div class="fila">
+        <button type="button" id="exp-glb">Exportar GLB</button>
+        <button type="button" id="exp-prof">Exportar profundidad</button>
+        <button type="button" id="exp-masc">Exportar zonas</button>
+      </div>
+      <div class="fila">
+        <button type="button" id="imp">Cargar profundidad/zonas…</button>
+        <input type="file" id="archivo" accept="image/png" multiple hidden>
+      </div>
+    </div>
+    <p class="estado" id="estado" role="status">Cargando…</p>
+    <p class="ayuda">Pinta sobre la foto. <b>Caminable</b> deja pasar aunque sea empinado (escaleras). <b>Pared</b> bloquea aunque sea plano. <b>Cielo</b> manda esa zona al fondo (quita pedazos flotantes). Los pinceles de profundidad mueven la superficie hacia la cámara o la alejan. La vista 3D se actualiza al soltar el pincel. Arrastra en la vista 3D para girar; rueda para acercar.</p>
+    <a href="./" class="ayuda">← Volver al visor</a>
+  </aside>
+  <main class="area">
+    <div class="lienzo2d" id="caja2d">
+      <span class="etiqueta">Foto 360 · pinta aquí</span>
+      <canvas id="foto"></canvas>
+      <canvas id="capa"></canvas>
+      <canvas id="pintura" aria-label="Foto 360 para pintar zonas y profundidad"></canvas>
+    </div>
+    <div class="lienzo3d">
+      <span class="etiqueta" id="etiqueta3d">Vista previa 3D</span>
+      <canvas id="vista3d" aria-label="Vista previa 3D del mapa"></canvas>
+    </div>
+  </main>
+</div>
+
+<script type="importmap">
+{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js" } }
+</script>
+<script type="module">
+import * as THREE from "three";
+
+const MAPAS = {
+  gruta: { panorama: "assets/panorama-prueba.jpg", prof: { small: "assets/profundidad-prueba-small.png", large: "assets/profundidad-prueba-large.png" }, altura: 1.6 },
+  hotel: { panorama: "local/hotel/panorama.jpg", prof: { small: "local/hotel/profundidad-small.png", large: "local/hotel/profundidad-large.png" }, altura: 1.6, piso: 30 },
+  pit: { panorama: "local/pit/panorama.jpg", prof: { small: "local/pit/profundidad-small.png", large: "local/pit/profundidad-large.png" }, altura: 2.0 },
+};
+const P = new URLSearchParams(location.search);
+const MAPA = MAPAS[P.get("mapa")] ? P.get("mapa") : "gruta";
+const MODELO = P.get("modelo") === "large" ? "large" : "small";
+const CFG = { ...MAPAS[MAPA], ...(P.get("foto") ? { panorama: P.get("foto") } : {}) };   /* ?foto= para pruebas */
+const W = 2048, H = 1024, D_MIN = 0.3, D_MAX = 200, COLS = 192, FILAS = 96;
+const ZONA = { normal: 0, caminable: 1, pared: 2, cielo: 3 };
+const $ = (id) => document.getElementById(id);
+const estadoTxt = $("estado");
+const avisar = (t) => { estadoTxt.textContent = t; };
+
+/* ---------- Estado de datos ---------- */
+const prof = new Float32Array(W * H);      // metros
+const lejos = new Uint8Array(W * H);       // 1 = va al skybox (del modelo)
+const zonas = new Uint8Array(W * H);       // ZONA.*
+let historia = [];
+
+/* ---------- Carga ---------- */
+async function bitmap(url, datos) {
+  const r = await fetch(url); if (!r.ok) throw new Error(url + " → " + r.status);
+  return createImageBitmap(await r.blob(), { premultiplyAlpha: "none", colorSpaceConversion: datos ? "none" : "default" });
+}
+function pixeles(bmp, w, h) {
+  const c = new OffscreenCanvas(w, h), g = c.getContext("2d", { colorSpace: "srgb" });
+  g.drawImage(bmp, 0, 0, w, h); return g.getImageData(0, 0, w, h).data;
+}
+function decodificarProfundidad(px) {
+  const lmin = Math.log(D_MIN), lr = Math.log(D_MAX) - lmin;
+  for (let i = 0; i < W * H; i++) {
+    const q = (px[i * 4] * 256 + px[i * 4 + 1]) / 65535;
+    prof[i] = Math.exp(lmin + q * lr); lejos[i] = px[i * 4 + 2] > 127 ? 1 : 0;
+  }
+}
+let fotoBmp = null;
+async function cargar() {
+  try {
+    const pasos = []; const paso = (t) => { pasos.push(t); avisar("Cargando… " + pasos.join(" · ")); };
+    const [foto, pb] = await Promise.all([bitmap(CFG.panorama, false).then((b) => (paso("foto"), b)), bitmap(CFG.prof[MODELO], true).then((b) => (paso("profundidad"), b))]);
+    fotoBmp = foto;
+    decodificarProfundidad(pixeles(pb, W, H)); paso("decodificada");
+    dibujarFoto(); dibujarCapa(); paso("2D"); reconstruir(); paso("3D");
+    avisar(`Listo: ${MAPA} · modelo ${MODELO}.`);
+    if (P.has("prueba")) {   /* prueba automática: pinta, reconstruye y exporta */
+      const antes = Object.fromEntries(Object.entries(ultimaMalla.grupos).map(([k, v]) => [k, v.length / 3]));
+      window.__editor.aplicar(700, 560, "pared"); window.__editor.aplicar(1500, 150, "cielo"); window.__editor.aplicar(300, 700, "caminable");
+      const despues = Object.fromEntries(Object.entries(ultimaMalla.grupos).map(([k, v]) => [k, v.length / 3]));
+      const g = glb(); const pre = document.createElement("pre"); pre.id = "resultado";
+      pre.textContent = JSON.stringify({ antes, despues, glbKB: Math.round(g.size / 1024) }); document.body.appendChild(pre);
+    }
+  } catch (e) { avisar("No se pudo cargar: " + e.message); }
+}
+
+/* ---------- Vista 2D ---------- */
+const cFoto = $("foto"), cCapa = $("capa"), cPint = $("pintura");
+const VW = 1600, VH = 800;   // resolución de pantalla del 2D
+for (const c of [cFoto, cCapa, cPint]) { c.width = VW; c.height = VH; }
+function ajustar2D() {
+  const caja = $("caja2d").getBoundingClientRect();
+  const k = Math.min(caja.width / VW, caja.height / VH);
+  for (const c of [cFoto, cCapa, cPint]) { c.style.width = VW * k + "px"; c.style.height = VH * k + "px"; }
+}
+function dibujarFoto() { const g = cFoto.getContext("2d"); g.drawImage(fotoBmp, 0, 0, VW, VH); }
+let verProf = false, verZonas = true;
+const COLOR_ZONA = { 1: [78, 150, 45], 2: [203, 113, 55], 3: [7, 93, 134] };   /* verde identidad, naranja Toh, azul agua */
+function dibujarCapa() {
+  const g = cCapa.getContext("2d"), img = g.createImageData(VW, VH), d = img.data;
+  const sx = W / VW, sy = H / VH, lmin = Math.log(0.5), lr = Math.log(60) - lmin;
+  for (let y = 0; y < VH; y++) for (let x = 0; x < VW; x++) {
+    const i = Math.floor(y * sy) * W + Math.floor(x * sx), o = (y * VW + x) * 4;
+    if (verProf) {
+      const v = lejos[i] ? 0 : 255 * (1 - Math.min(1, Math.max(0, (Math.log(prof[i]) - lmin) / lr)));
+      d[o] = d[o + 1] = d[o + 2] = v; d[o + 3] = 255;
+    }
+    const z = zonas[i];
+    if (verZonas && z) { const c = COLOR_ZONA[z]; d[o] = c[0]; d[o + 1] = c[1]; d[o + 2] = c[2]; d[o + 3] = 120; }
+    else if (verZonas && lejos[i] && !verProf) { d[o] = 7; d[o + 1] = 93; d[o + 2] = 134; d[o + 3] = 50; }
+  }
+  g.putImageData(img, 0, 0);
+}
+
+/* ---------- Pincel ---------- */
+let herramienta = "caminable", pintando = false;
+const tam = $("tam"), fuerza = $("fuerza");
+function guardarHistoria() { historia.push({ prof: prof.slice(), lejos: lejos.slice(), zonas: zonas.slice() }); if (historia.length > 12) historia.shift(); }
+function elevacion(y) { return (0.5 - (y + 0.5) / H) * Math.PI; }
+function aplicar(cx, cy) {
+  const r = +tam.value * (W / VW), f = +fuerza.value / 100, r2 = r * r;
+  for (let dy = -r; dy <= r; dy++) {
+    const y = Math.round(cy + dy); if (y < 0 || y >= H) continue;
+    for (let dx = -r; dx <= r; dx++) {
+      const d2 = dx * dx + dy * dy; if (d2 > r2) continue;
+      const x = ((Math.round(cx + dx) % W) + W) % W, i = y * W + x, caida = 1 - Math.sqrt(d2) / r;
+      switch (herramienta) {
+        case "caminable": zonas[i] = ZONA.caminable; break;
+        case "pared": zonas[i] = ZONA.pared; break;
+        case "cielo": zonas[i] = ZONA.cielo; break;
+        case "borrador": zonas[i] = ZONA.normal; break;
+        case "acercar": prof[i] = Math.max(D_MIN, prof[i] * (1 - 0.08 * f * caida)); lejos[i] = 0; break;
+        case "alejar": prof[i] = Math.min(D_MAX, prof[i] * (1 + 0.08 * f * caida)); break;
+        case "piso": { const el = elevacion(y); if (el < -0.03) { const meta = CFG.altura / Math.sin(-el); prof[i] += (meta - prof[i]) * Math.min(1, f * caida * 1.5); lejos[i] = 0; } break; }
+        case "suavizar": {
+          let s = 0, n = 0; for (const [ax, ay] of [[1, 0], [-1, 0], [0, 1], [0, -1], [3, 0], [-3, 0], [0, 3], [0, -3]]) {
+            const yy = Math.min(H - 1, Math.max(0, y + ay)), xx = (x + ax + W) % W; s += prof[yy * W + xx]; n++; }
+          prof[i] += (s / n - prof[i]) * f * caida; break;
+        }
+      }
+    }
+  }
+}
+function coordenadas(e) {
+  const r = cPint.getBoundingClientRect();
+  return [((e.clientX - r.left) / r.width) * W, ((e.clientY - r.top) / r.height) * H];
+}
+function cursor(e) {
+  const g = cPint.getContext("2d"); g.clearRect(0, 0, VW, VH);
+  const r = cPint.getBoundingClientRect(), x = ((e.clientX - r.left) / r.width) * VW, y = ((e.clientY - r.top) / r.height) * VH;
+  g.strokeStyle = getComputedStyle(document.documentElement).getPropertyValue("--marca-marfil"); g.lineWidth = 2;
+  g.beginPath(); g.arc(x, y, +tam.value, 0, Math.PI * 2); g.stroke();
+}
+let ultimoDibujo = 0;
+cPint.addEventListener("pointerdown", (e) => { pintando = true; cPint.setPointerCapture(e.pointerId); guardarHistoria(); aplicar(...coordenadas(e)); dibujarCapa(); });
+cPint.addEventListener("pointermove", (e) => {
+  cursor(e); if (!pintando) return;
+  aplicar(...coordenadas(e));
+  const ahora = performance.now(); if (ahora - ultimoDibujo > 60) { dibujarCapa(); ultimoDibujo = ahora; }
+});
+addEventListener("pointerup", () => { if (!pintando) return; pintando = false; dibujarCapa(); reconstruir(); });
+
+/* ---------- Malla (misma lógica que herramientas/modelo360.py) ---------- */
+function muestraCelda(j, i) {
+  const y0 = Math.max(0, Math.floor((j - 0.5) / FILAS * H)), y1 = Math.min(H, Math.max(y0 + 1, Math.floor((j + 0.5) / FILAS * H)));
+  const x0 = Math.floor(((i - 0.5) / COLS) * W), x1 = x0 + Math.max(1, Math.floor(W / COLS));
+  const vals = []; let nLej = 0, n = 0; const cuenta = [0, 0, 0, 0];
+  for (let y = y0; y < y1; y += 2) for (let x = x0; x < x1; x += 2) {
+    const i2 = y * W + (((x % W) + W) % W); n++; cuenta[zonas[i2]]++;
+    if (lejos[i2] || zonas[i2] === ZONA.cielo) nLej++; else vals.push(prof[i2]);
+  }
+  vals.sort((a, b) => a - b);
+  let zona = 0; for (let k = 1; k < 4; k++) if (cuenta[k] > n * 0.3 && cuenta[k] > cuenta[zona]) zona = k;
+  return { z: vals.length ? vals[vals.length >> 1] : D_MAX, lejos: nLej > n * 0.5, zona };
+}
+function construirMalla() {
+  const pos = new Float32Array((FILAS + 1) * (COLS + 1) * 3), z = [], lj = [], zn = [];
+  for (let j = 0; j <= FILAS; j++) {
+    const v = 1 - j / FILAS, el = (v - 0.5) * Math.PI;
+    for (let i = 0; i <= COLS; i++) {
+      const c = muestraCelda(j, i); let d = Math.min(c.z, 60);
+      if (el < -1.082) { d = CFG.altura / Math.sin(-el); c.lejos = false; }   /* nadir: siempre piso (62°) */
+      const th = (i / COLS - 0.5) * 2 * Math.PI, k = (j * (COLS + 1) + i) * 3;
+      pos[k] = Math.sin(th) * Math.cos(el) * d; pos[k + 1] = CFG.altura + Math.sin(el) * d; pos[k + 2] = -Math.cos(th) * Math.cos(el) * d;
+      z.push(d); lj.push(c.lejos); zn.push(c.zona);
+    }
+  }
+  const grupos = { escena: [], pared: [], caminable: [] }, K = (j, i) => j * (COLS + 1) + i;
+  for (let j = 0; j < FILAS; j++) for (let i = 0; i < COLS; i++) {
+    const a = K(j, i), b = K(j, i + 1), c = K(j + 1, i), d = K(j + 1, i + 1);
+    if (lj[a] || lj[b] || lj[c] || lj[d]) continue;
+    const el = (0.5 - (j + 1) / FILAS) * 180; if (el > 25 && Math.min(z[a], z[b], z[c], z[d]) > 12) continue;
+    const zonasCelda = [zn[a], zn[b], zn[c], zn[d]];
+    const g = zonasCelda.includes(ZONA.pared) ? "pared" : zonasCelda.filter((x) => x === ZONA.caminable).length >= 2 ? "caminable" : "escena";
+    grupos[g].push(a, c, b, b, c, d);
+  }
+  return { pos, grupos };
+}
+
+/* ---------- Vista 3D ---------- */
+const lienzo3d = $("vista3d");
+const renderer = new THREE.WebGLRenderer({ canvas: lienzo3d, antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.outputColorSpace = THREE.SRGBColorSpace;
+const escena = new THREE.Scene();
+escena.background = new THREE.Color(getComputedStyle(document.documentElement).getPropertyValue("--marca-verde-profundo").trim());
+escena.add(new THREE.HemisphereLight(0xffffff, 0x445544, 1.8)); const sol = new THREE.DirectionalLight(0xffffff, 1.2); sol.position.set(3, 8, 2); escena.add(sol);
+const camara = new THREE.PerspectiveCamera(65, 1, 0.05, 500);
+const COLOR_GRUPO = { escena: 0x9aa3a6, pared: 0xcb7137, caminable: 0x4e962d };
+const grupo3d = new THREE.Group(); escena.add(grupo3d);
+let texturaFoto = null, verTextura = false, ultimaMalla = null;
+const matFoto = () => new THREE.ShaderMaterial({
+  uniforms: { foto: { value: texturaFoto }, centro: { value: new THREE.Vector3(0, CFG.altura, 0) } }, side: THREE.DoubleSide,
+  vertexShader: "varying vec3 vM; void main(){ vec4 m = modelMatrix * vec4(position,1.0); vM = m.xyz; gl_Position = projectionMatrix * viewMatrix * m; }",
+  fragmentShader: `uniform sampler2D foto; uniform vec3 centro; varying vec3 vM; const float PI = 3.14159265;
+    void main(){ vec3 d = normalize(vM - centro); vec2 uv = vec2(0.5 + atan(d.x, -d.z) / (2.0*PI), 0.5 + asin(clamp(d.y,-1.0,1.0)) / PI);
+      gl_FragColor = texture2D(foto, uv);
+      #include <colorspace_fragment>
+    }`,
+});
+function reconstruir() {
+  const t0 = performance.now();
+  ultimaMalla = construirMalla();
+  grupo3d.clear();
+  const atrPos = new THREE.BufferAttribute(ultimaMalla.pos, 3);
+  for (const [nombre, idx] of Object.entries(ultimaMalla.grupos)) {
+    if (!idx.length) continue;
+    const geo = new THREE.BufferGeometry(); geo.setAttribute("position", atrPos); geo.setIndex(idx);
+    const m = new THREE.Mesh(geo, verTextura && texturaFoto ? matFoto() : new THREE.MeshLambertMaterial({ color: COLOR_GRUPO[nombre], flatShading: true, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 }));
+    grupo3d.add(m);
+    if (!verTextura) grupo3d.add(new THREE.LineSegments(new THREE.WireframeGeometry(geo), new THREE.LineBasicMaterial({ color: 0x1d2b2e, transparent: true, opacity: 0.35 })));
+  }
+  if (CFG.piso) { const p = new THREE.Mesh(new THREE.CircleGeometry(CFG.piso, 64).rotateX(-Math.PI / 2), new THREE.MeshLambertMaterial({ color: 0x7d8689, side: THREE.DoubleSide })); p.position.y = -0.03; grupo3d.add(p); }
+  const tri = Object.values(ultimaMalla.grupos).reduce((s, g) => s + g.length / 3, 0);
+  $("etiqueta3d").textContent = `Vista previa 3D · ${tri.toLocaleString("es-MX")} triángulos · ${Math.round(performance.now() - t0)} ms`;
+}
+const orbita = { ang: 0.6, inc: 0.5, dist: 9 };
+let arrastre3d = null;
+lienzo3d.addEventListener("pointerdown", (e) => { arrastre3d = [e.clientX, e.clientY]; lienzo3d.setPointerCapture(e.pointerId); });
+lienzo3d.addEventListener("pointermove", (e) => { if (!arrastre3d) return; orbita.ang -= (e.clientX - arrastre3d[0]) * 0.006; orbita.inc = Math.min(1.5, Math.max(-0.4, orbita.inc + (e.clientY - arrastre3d[1]) * 0.005)); arrastre3d = [e.clientX, e.clientY]; });
+lienzo3d.addEventListener("pointerup", () => { arrastre3d = null; });
+lienzo3d.addEventListener("wheel", (e) => { orbita.dist = Math.min(40, Math.max(1.5, orbita.dist * (1 + e.deltaY * 0.001))); }, { passive: true });
+function ajustar3D() { const r = lienzo3d.getBoundingClientRect(); renderer.setSize(r.width, r.height, false); camara.aspect = r.width / Math.max(1, r.height); camara.updateProjectionMatrix(); }
+function bucle() {
+  const c = new THREE.Vector3(0, CFG.altura * 0.5, 0);
+  camara.position.set(c.x + Math.sin(orbita.ang) * Math.cos(orbita.inc) * orbita.dist, c.y + Math.sin(orbita.inc) * orbita.dist, c.z + Math.cos(orbita.ang) * Math.cos(orbita.inc) * orbita.dist);
+  camara.lookAt(c); renderer.render(escena, camara); requestAnimationFrame(bucle);
+}
+addEventListener("resize", () => { ajustar2D(); ajustar3D(); }); ajustar2D(); ajustar3D(); bucle();
+
+/* ---------- Exportar ---------- */
+function glb() {
+  const { pos, grupos } = ultimaMalla, nombres = Object.keys(grupos).filter((n) => grupos[n].length);
+  const partes = [new Uint8Array(pos.buffer.slice(0))]; const vistas = [{ buffer: 0, byteOffset: 0, byteLength: pos.byteLength, target: 34962 }];
+  let off = pos.byteLength; const accesores = [];
+  const min = [Infinity, Infinity, Infinity], max = [-Infinity, -Infinity, -Infinity];
+  for (let k = 0; k < pos.length; k += 3) for (let a = 0; a < 3; a++) { min[a] = Math.min(min[a], pos[k + a]); max[a] = Math.max(max[a], pos[k + a]); }
+  accesores.push({ bufferView: 0, componentType: 5126, count: pos.length / 3, type: "VEC3", min, max });
+  const mallas = [], nodos = [];
+  nombres.forEach((n, i) => {
+    const idx = new Uint32Array(grupos[n]); partes.push(new Uint8Array(idx.buffer));
+    vistas.push({ buffer: 0, byteOffset: off, byteLength: idx.byteLength, target: 34963 }); off += idx.byteLength;
+    accesores.push({ bufferView: i + 1, componentType: 5125, count: idx.length, type: "SCALAR" });
+    mallas.push({ name: n, primitives: [{ attributes: { POSITION: 0 }, indices: i + 1, mode: 4 }] });
+    nodos.push({ name: n, mesh: i });
+  });
+  const json = { asset: { version: "2.0", generator: "editor360" }, scene: 0, scenes: [{ nodes: nodos.map((_, i) => i) }], nodes: nodos, meshes: mallas,
+    buffers: [{ byteLength: off }], bufferViews: vistas, accessors: accesores };
+  let js = new TextEncoder().encode(JSON.stringify(json)); const padJ = (4 - js.length % 4) % 4;
+  js = new Uint8Array([...js, ...new Array(padJ).fill(32)]);
+  const total = 12 + 8 + js.length + 8 + off, buf = new ArrayBuffer(total), dv = new DataView(buf), u8 = new Uint8Array(buf);
+  dv.setUint32(0, 0x46546C67, true); dv.setUint32(4, 2, true); dv.setUint32(8, total, true);
+  dv.setUint32(12, js.length, true); dv.setUint32(16, 0x4E4F534A, true); u8.set(js, 20);
+  let p = 20 + js.length; dv.setUint32(p, off, true); dv.setUint32(p + 4, 0x004E4942, true); p += 8;
+  for (const parte of partes) { u8.set(parte, p); p += parte.length; }
+  return new Blob([buf], { type: "model/gltf-binary" });
+}
+function pngProfundidad() {
+  const c = new OffscreenCanvas(W, H), g = c.getContext("2d"), img = g.createImageData(W, H), d = img.data;
+  const lmin = Math.log(D_MIN), lr = Math.log(D_MAX) - lmin;
+  for (let i = 0; i < W * H; i++) {
+    const q = Math.round(Math.min(1, Math.max(0, (Math.log(prof[i]) - lmin) / lr)) * 65535);
+    d[i * 4] = q >> 8; d[i * 4 + 1] = q & 255; d[i * 4 + 2] = (lejos[i] || zonas[i] === ZONA.cielo) ? 255 : 0; d[i * 4 + 3] = 255;
+  }
+  g.putImageData(img, 0, 0); return c.convertToBlob({ type: "image/png" });
+}
+function pngZonas() {
+  const c = new OffscreenCanvas(W, H), g = c.getContext("2d"), img = g.createImageData(W, H), d = img.data;
+  for (let i = 0; i < W * H; i++) { d[i * 4] = zonas[i] === ZONA.pared ? 255 : 0; d[i * 4 + 1] = zonas[i] === ZONA.caminable ? 255 : 0; d[i * 4 + 2] = zonas[i] === ZONA.cielo ? 255 : 0; d[i * 4 + 3] = 255; }
+  g.putImageData(img, 0, 0); return c.convertToBlob({ type: "image/png" });
+}
+function descargar(blob, nombre) { const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(blob), download: nombre }); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }
+$("exp-glb").addEventListener("click", () => descargar(glb(), `escena-${MAPA}-${MODELO}-editada.glb`));
+$("exp-prof").addEventListener("click", async () => descargar(await pngProfundidad(), `profundidad-${MAPA}-${MODELO}-editada.png`));
+$("exp-masc").addEventListener("click", async () => descargar(await pngZonas(), `zonas-${MAPA}.png`));
+$("probar").addEventListener("click", () => { window.open(`index.html?mapa=${MAPA}&glb=${encodeURIComponent(URL.createObjectURL(glb()))}`, "_blank"); });
+/* Importar: PNG con nombre "zonas…" carga zonas; cualquier otro, profundidad */
+$("imp").addEventListener("click", () => $("archivo").click());
+$("archivo").addEventListener("change", async (e) => {
+  guardarHistoria();
+  for (const f of e.target.files) {
+    const bmp = await createImageBitmap(f, { premultiplyAlpha: "none", colorSpaceConversion: "none" }), px = pixeles(bmp, W, H);
+    if (/zonas/i.test(f.name)) for (let i = 0; i < W * H; i++) zonas[i] = px[i * 4] > 127 ? ZONA.pared : px[i * 4 + 1] > 127 ? ZONA.caminable : px[i * 4 + 2] > 127 ? ZONA.cielo : 0;
+    else decodificarProfundidad(px);
+  }
+  dibujarCapa(); reconstruir(); avisar("Archivos cargados.");
+});
+
+/* ---------- Controles ---------- */
+function marcar(sel, attr, val) { document.querySelectorAll(sel).forEach((b) => b.setAttribute("aria-pressed", String(b.dataset[attr] === val))); }
+document.querySelectorAll("[data-herr]").forEach((b) => b.addEventListener("click", () => { herramienta = b.dataset.herr; marcar("[data-herr]", "herr", herramienta); }));
+marcar("[data-herr]", "herr", herramienta);
+document.querySelectorAll("[data-modelo]").forEach((b) => b.addEventListener("click", () => { const q = new URLSearchParams(location.search); q.set("modelo", b.dataset.modelo); location.search = q; }));
+marcar("[data-modelo]", "modelo", MODELO);
+$("mapa").value = MAPA;
+$("mapa").addEventListener("change", (e) => { const q = new URLSearchParams(location.search); q.set("mapa", e.target.value); location.search = q; });
+if (!/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) document.querySelectorAll("[data-local]").forEach((o) => o.remove());
+$("ver-prof").addEventListener("click", (e) => { verProf = !verProf; e.currentTarget.setAttribute("aria-pressed", String(verProf)); dibujarCapa(); });
+$("ver-zonas").addEventListener("click", (e) => { verZonas = !verZonas; e.currentTarget.setAttribute("aria-pressed", String(verZonas)); dibujarCapa(); });
+$("ver-textura").addEventListener("click", async (e) => {
+  verTextura = !verTextura; e.currentTarget.setAttribute("aria-pressed", String(verTextura));
+  if (verTextura && !texturaFoto && fotoBmp) {   /* ImageBitmap ignora flipY en WebGL: se voltea al crearla */
+    texturaFoto = new THREE.Texture(await createImageBitmap(fotoBmp, { imageOrientation: "flipY" }));
+    texturaFoto.colorSpace = THREE.SRGBColorSpace; texturaFoto.flipY = false; texturaFoto.generateMipmaps = false; texturaFoto.minFilter = THREE.LinearFilter; texturaFoto.needsUpdate = true;
+  }
+  reconstruir();
+});
+$("deshacer").addEventListener("click", () => { const h = historia.pop(); if (!h) return; prof.set(h.prof); lejos.set(h.lejos); zonas.set(h.zonas); dibujarCapa(); reconstruir(); });
+addEventListener("keydown", (e) => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z") { e.preventDefault(); $("deshacer").click(); } });
+/* Diagnóstico para pruebas automáticas */
+window.__editor = { aplicar: (x, y, h) => { herramienta = h; guardarHistoria(); aplicar(x, y); reconstruir(); }, malla: () => ultimaMalla, glb };
+cargar();
+</script>
+</body>
+</html>

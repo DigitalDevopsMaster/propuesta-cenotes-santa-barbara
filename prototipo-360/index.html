@@ -148,6 +148,7 @@
       <span><kbd>E</kbd> o toca el letrero: leer</span>
     </div>
     <p class="credito" id="credito">Foto 360 de prueba: “Blue Grotto”, Greg Zaal · Poly Haven (CC0). Profundidad: Depth Anything V2 Small (Apache 2.0). Cascada animada y sonidos son provisionales, generados en el navegador.</p>
+    <a class="volver" href="editor.html">✎ Abrir el editor de mapas</a>
     <a class="volver" href="../temas/">← Volver a las maquetas</a>
   </div>
 </aside>
@@ -213,8 +214,10 @@ const MAPAS = {
     credito: "PRUEBA LOCAL. Foto 360: Pit Cenote, AirPano (derechos de terceros, no publicar).",
   },
 };
+const GLB_EDITADO = new URLSearchParams(location.search).get("glb");   /* "Probar en el visor" desde el editor */
 const ESCENA = Object.assign({ alturaCamara: 1.6, limiteCaminar: { profundidad: 25, proyeccion: 10, esfera: 10, skybox: 10 } },
   MAPAS[new URLSearchParams(location.search).get("mapa")] || MAPAS.gruta);
+if (GLB_EDITADO) ESCENA.modelos = { ...ESCENA.modelos, small: GLB_EDITADO };
 const URL_PARAMS = new URLSearchParams(location.search);
 const MAPA = URL_PARAMS.get("mapa") || "gruta";   /* gruta (foto) · inventado (3D) · hotel y pit (solo local) */
 
@@ -544,12 +547,17 @@ const estado = { vy: 0, enSuelo: true, seguro: new THREE.Vector3(), nadando: fal
 const NADO = { vertical: 2.2, frenado: 3.5, flotacion: 0.15 };
 let alturaObjetivo = 0;   /* se conserva por compatibilidad con otros modos */
 function usarModelo() { return modo === "profundidad" && modeloActivo; }
+/* Zonas pintadas en el editor: mallas llamadas "pared" siempre bloquean, "caminable" siempre deja pasar */
+function claseDe(h) { const n = h.object.name; return n === "pared" ? "pared" : n === "caminable" ? "caminable" : "normal"; }
+function esPared(h) { const c = claseDe(h); return c === "pared" || (c !== "caminable" && Math.abs(normalMundo(h).y) < FISICA.pendiente); }
 function normalMundo(h) { return h.face ? h.face.normal.clone().transformDirection(h.object.matrixWorld) : new THREE.Vector3(0, 1, 0); }
 function suelo(x, z, desdeY) {
   if (!usarModelo()) return { y: 0, plano: 1 };
   rayo.set(new THREE.Vector3(x, desdeY, z), ABAJO); rayo.far = 80;
   const h = rayo.intersectObject(modeloActivo, true)[0];
-  return h ? { y: h.point.y, plano: Math.abs(normalMundo(h).y) } : null;
+  if (!h) return null;
+  const c = claseDe(h);
+  return { y: h.point.y, plano: c === "caminable" ? 1 : c === "pared" ? 0 : Math.abs(normalMundo(h).y) };
 }
 function puntoInicio() { return new THREE.Vector3(ESCENA.inicioToh.x, 0, ESCENA.inicioToh.z); }
 function asentarToh() {
@@ -568,7 +576,7 @@ function empujarFueraDeParedes() {
   for (const alto of [0.35, 0.85]) for (const d of DIRS8) {
     rayo.set(new THREE.Vector3(toh.position.x, toh.position.y + alto, toh.position.z), d); rayo.far = FISICA.radio;
     const h = rayo.intersectObject(modeloActivo, true)[0];
-    if (h && Math.abs(normalMundo(h).y) < FISICA.pendiente) {
+    if (h && esPared(h)) {
       const meter = FISICA.radio - h.distance;
       toh.position.x -= d.x * meter; toh.position.z -= d.z * meter;
     }
@@ -580,7 +588,7 @@ function bloqueaPared(desde, delta) {
   for (const alto of [0.35, 0.85]) {
     rayo.set(new THREE.Vector3(desde.x, desde.y + alto, desde.z), dir); rayo.far = delta.length() + FISICA.radio;
     const h = rayo.intersectObject(modeloActivo, true)[0];
-    if (h && Math.abs(normalMundo(h).y) < FISICA.pendiente) return true;
+    if (h && esPared(h)) return true;
   }
   return false;
 }
