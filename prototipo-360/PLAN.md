@@ -19,8 +19,8 @@ Estado: `[ ]` pendiente · `[~]` en curso · `[x]` hecho · `[-]` descartado (co
 6. [x] Mapa 2 Pit Cenote (local): foto 360, modo nado/snorkel (flotar, sumergirse, tinte bajo el agua).
 7. [x] Editor de mapas: pintar zonas caminables / no caminables / borrar (cielo), pincel de profundidad
        (acercar/alejar), vista previa 3D en vivo y exportar.
-8. [ ] Sprites 2D de Toh con ComfyUI (vistas lateral/espalda) si los modelos instalados lo permiten.
-9. [ ] Inpainting de zonas no vistas con ComfyUI: evaluar; baja prioridad.
+8. [~] Sprites 2D de Toh con ComfyUI (vistas lateral/espalda) si los modelos instalados lo permiten.
+9. [-] Inpainting de zonas no vistas con ComfyUI: evaluado y pospuesto. Plan: renderizar vistas desde posiciones desplazadas, máscara de huecos, rellenar con Flux Fill y reproyectar a la textura. Mientras tanto, el editor permite tapar/borrar a mano.
 10. [ ] Selector de mapas en el visor, publicar lo publicable, resumen para el usuario.
 
 ## Bitácora
@@ -37,3 +37,4 @@ Estado: `[ ]` pendiente · `[~]` en curso · `[x]` hecho · `[-]` descartado (co
 - 03:35 Letrero y diálogo con texto propio por mapa. Vistas 2D de Toh: espalda en cola detrás del video del usuario en ComfyUI.
 - 04:00 Editor de mapas (editor.html): foto 360 para pintar zonas (caminable / pared / cielo / borrador) y pinceles de profundidad (acercar / alejar / aplanar al piso / suavizar), deshacer (Ctrl+Z), vista previa 3D en vivo (gris con aristas o con textura), exportar GLB / profundidad / zonas, importar PNG editados y "Probar en el visor" (?glb=). El visor respeta las mallas "pared" (siempre bloquea) y "caminable" (siempre deja pasar).
 - Verificación del editor: lógica probada en Node con la profundidad real (pintar pared → 184 triángulos de pared, caminable → 156, acercar 7.55 → 7.34 m, GLB válido con 3 mallas nombradas). La interfaz no se pudo ver en Chrome headless: con tiempo virtual se cuelgan las descargas grandes (también el CDN). Probar en navegador real.
+- 04:10 Sprites 2D: lado y tres_cuartos listos (herramientas/sprite_sin_fondo.py). Espalda y tres_cuartos_espalda en cola detrás del trabajo de video del usuario (lleva ~2.5 h); se procesan al terminar. Mientras, el visor usa la vista de frente para esos ángulos.
