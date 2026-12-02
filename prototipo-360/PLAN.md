@@ -24,17 +24,20 @@ Estado: `[ ]` pendiente · `[~]` en curso · `[x]` hecho · `[-]` descartado (co
 10. [ ] Selector de mapas en el visor, publicar lo publicable, resumen para el usuario.
 
 ## Bitácora
-- 01:50 Física lista: gravedad, salto (Espacio / botón), caída por bordes, resbalar en pendientes, empuje fuera de caras, punto seguro, regreso con R / botón y automático si sale del mapa. Simulación: salto 1.1 m y aterriza; caminata sigue la pendiente.
-- 02:00 ComfyUI arrancado (Flux Kontext Q4). Vista de lado de Toh generada (3.6 min, buena consistencia). Generando 3 vistas más en segundo plano.
-- 02:05 Toh 3D low poly procedural (toh3d.js) + selector 2D/3D + elección de vista 2D por ángulo cámara/rumbo con espejo.
-- 02:25 Mapa inventado listo (mapa-inventado.js, ?mapa=inventado): selva low poly, cenote con rampa en espiral, plataforma, agua, cascada con shader, raíces, rocas y árboles con colisión. Prueba: baja la rampa completa sin atorarse (y final -5.47). Bug corregido: un objeto de Three.js solo puede tener un padre (el terreno se "mudaba" al grupo de colisión).
-- 02:30 Letrero siempre de frente a la cámara; sin parpadeo en la plataforma. Selector de mapas en el panel (hotel y pit solo aparecen en localhost).
-- 02:35 El usuario dejó trabajos en ComfyUI: mis trabajos usan "front" (entran después del que corre, sin esperar los demás).
-- 02:55 Hotel (local, ?mapa=hotel): krpano/Panotour 2014 → 96 mosaicos → 6 caras → equirect (herramientas/cubo_a_equirect.py) → profundidad Small y Large → GLB. Piso extendido a la altura calibrada para completar lo que tapa la foto (lo oculto real no se puede inferir). Botón "Ver polígonos" (gris + aristas) para todos los mapas.
-- 03:05 Correcciones: aristas excluidas del raycast (rompían colisiones), alphaTest en el sprite de Toh, nadir forzado a piso en modelo360.py (quita el embudo del trípode/logo).
+_Nota: las horas de las primeras entradas eran estimaciones mías y no coinciden con el reloj; se quitan. El trabajo empezó cerca de las 00:50._
+- Física lista: gravedad, salto (Espacio / botón), caída por bordes, resbalar en pendientes, empuje fuera de caras, punto seguro, regreso con R / botón y automático si sale del mapa. Simulación: salto 1.1 m y aterriza; caminata sigue la pendiente.
+- ComfyUI arrancado (Flux Kontext Q4). Vista de lado de Toh generada (3.6 min, buena consistencia). Generando 3 vistas más en segundo plano.
+- Toh 3D low poly procedural (toh3d.js) + selector 2D/3D + elección de vista 2D por ángulo cámara/rumbo con espejo.
+- Mapa inventado listo (mapa-inventado.js, ?mapa=inventado): selva low poly, cenote con rampa en espiral, plataforma, agua, cascada con shader, raíces, rocas y árboles con colisión. Prueba: baja la rampa completa sin atorarse (y final -5.47). Bug corregido: un objeto de Three.js solo puede tener un padre (el terreno se "mudaba" al grupo de colisión).
+- Letrero siempre de frente a la cámara; sin parpadeo en la plataforma. Selector de mapas en el panel (hotel y pit solo aparecen en localhost).
+- El usuario dejó trabajos en ComfyUI: mis trabajos usan "front" (entran después del que corre, sin esperar los demás).
+- Hotel (local, ?mapa=hotel): krpano/Panotour 2014 → 96 mosaicos → 6 caras → equirect (herramientas/cubo_a_equirect.py) → profundidad Small y Large → GLB. Piso extendido a la altura calibrada para completar lo que tapa la foto (lo oculto real no se puede inferir). Botón "Ver polígonos" (gris + aristas) para todos los mapas.
+- Correcciones: aristas excluidas del raycast (rompían colisiones), alphaTest en el sprite de Toh, nadir forzado a piso en modelo360.py (quita el embudo del trípode/logo).
 - Servidor de pruebas: cambiado a Node (HTTP/1.1); el "Failed to fetch" en headless sigue siendo aleatorio, se reintenta.
-- 03:30 Pit Cenote (local, ?mapa=pit): krpano de AirPano → caras _f/_r/_b/_l/_u/_d (3100 px) → equirect → Small y Large. Modo nado: sin gravedad, Espacio sube, Shift/C baja, flota suave, choca con piso/techo/paredes, burbujas; Toh 3D con visor y snorkel (arranca en 3D en este mapa).
-- 03:35 Letrero y diálogo con texto propio por mapa. Vistas 2D de Toh: espalda en cola detrás del video del usuario en ComfyUI.
-- 04:00 Editor de mapas (editor.html): foto 360 para pintar zonas (caminable / pared / cielo / borrador) y pinceles de profundidad (acercar / alejar / aplanar al piso / suavizar), deshacer (Ctrl+Z), vista previa 3D en vivo (gris con aristas o con textura), exportar GLB / profundidad / zonas, importar PNG editados y "Probar en el visor" (?glb=). El visor respeta las mallas "pared" (siempre bloquea) y "caminable" (siempre deja pasar).
+- Pit Cenote (local, ?mapa=pit): krpano de AirPano → caras _f/_r/_b/_l/_u/_d (3100 px) → equirect → Small y Large. Modo nado: sin gravedad, Espacio sube, Shift/C baja, flota suave, choca con piso/techo/paredes, burbujas; Toh 3D con visor y snorkel (arranca en 3D en este mapa).
+- Letrero y diálogo con texto propio por mapa. Vistas 2D de Toh: espalda en cola detrás del video del usuario en ComfyUI.
+- Editor de mapas (editor.html): foto 360 para pintar zonas (caminable / pared / cielo / borrador) y pinceles de profundidad (acercar / alejar / aplanar al piso / suavizar), deshacer (Ctrl+Z), vista previa 3D en vivo (gris con aristas o con textura), exportar GLB / profundidad / zonas, importar PNG editados y "Probar en el visor" (?glb=). El visor respeta las mallas "pared" (siempre bloquea) y "caminable" (siempre deja pasar).
 - Verificación del editor: lógica probada en Node con la profundidad real (pintar pared → 184 triángulos de pared, caminable → 156, acercar 7.55 → 7.34 m, GLB válido con 3 mallas nombradas). La interfaz no se pudo ver en Chrome headless: con tiempo virtual se cuelgan las descargas grandes (también el CDN). Probar en navegador real.
-- 04:10 Sprites 2D: lado y tres_cuartos listos (herramientas/sprite_sin_fondo.py). Espalda y tres_cuartos_espalda en cola detrás del trabajo de video del usuario (lleva ~2.5 h); se procesan al terminar. Mientras, el visor usa la vista de frente para esos ángulos.
+- Sprites 2D: lado y tres_cuartos listos (herramientas/sprite_sin_fondo.py). Espalda y tres_cuartos_espalda en cola detrás del trabajo de video del usuario (lleva ~2.5 h); se procesan al terminar. Mientras, el visor usa la vista de frente para esos ángulos.
+- 01:46 (reloj real) Revisión: el trabajo de video del usuario sigue corriendo en ComfyUI; las vistas de espalda esperan. Sin otras tareas pendientes.
+- 02:16 Vista de espalda lista y procesada (assets/toh/espalda.webp). Tres cuartos de espalda generándose.
