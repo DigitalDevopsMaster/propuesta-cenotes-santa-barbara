@@ -19,9 +19,9 @@ Estado: `[ ]` pendiente · `[~]` en curso · `[x]` hecho · `[-]` descartado (co
 6. [x] Mapa 2 Pit Cenote (local): foto 360, modo nado/snorkel (flotar, sumergirse, tinte bajo el agua).
 7. [x] Editor de mapas: pintar zonas caminables / no caminables / borrar (cielo), pincel de profundidad
        (acercar/alejar), vista previa 3D en vivo y exportar.
-8. [~] Sprites 2D de Toh con ComfyUI (vistas lateral/espalda) si los modelos instalados lo permiten.
+8. [x] Sprites 2D de Toh con ComfyUI (vistas lateral/espalda) si los modelos instalados lo permiten.
 9. [-] Inpainting de zonas no vistas con ComfyUI: evaluado y pospuesto. Plan: renderizar vistas desde posiciones desplazadas, máscara de huecos, rellenar con Flux Fill y reproyectar a la textura. Mientras tanto, el editor permite tapar/borrar a mano.
-10. [ ] Selector de mapas en el visor, publicar lo publicable, resumen para el usuario.
+10. [x] Selector de mapas en el visor, publicar lo publicable, resumen para el usuario.
 
 ## Bitácora
 _Nota: las horas de las primeras entradas eran estimaciones mías y no coinciden con el reloj; se quitan. El trabajo empezó cerca de las 00:50._
@@ -41,3 +41,5 @@ _Nota: las horas de las primeras entradas eran estimaciones mías y no coinciden
 - Sprites 2D: lado y tres_cuartos listos (herramientas/sprite_sin_fondo.py). Espalda y tres_cuartos_espalda en cola detrás del trabajo de video del usuario (lleva ~2.5 h); se procesan al terminar. Mientras, el visor usa la vista de frente para esos ángulos.
 - 01:46 (reloj real) Revisión: el trabajo de video del usuario sigue corriendo en ComfyUI; las vistas de espalda esperan. Sin otras tareas pendientes.
 - 02:16 Vista de espalda lista y procesada (assets/toh/espalda.webp). Tres cuartos de espalda generándose.
+- 02:40 Vistas de Toh terminadas: tres_cuartos (3.4 min), espalda (28 min) y tres_cuartos_espalda (27 min; esperaron detrás del video del usuario). La de tres cuartos de espalda salió mal (Kontext devolvió una vista de frente): no se usa; en ese ángulo se muestra la de espalda. Pendiente reintentar con otra instrucción o semilla.
+- Plan completo. ComfyUI se deja corriendo porque tiene trabajos del usuario en cola.

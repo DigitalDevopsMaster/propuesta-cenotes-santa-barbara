@@ -361,7 +361,7 @@ function ponerEstiloToh(e) {
   document.querySelectorAll("[data-toh]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.toh === e)));
 }
 /* Vista 2D según el ángulo entre hacia dónde mira Toh y la cámara */
-const VISTAS = ["espalda", "tres_cuartos_espalda", "lado", "tres_cuartos", "frente"];
+const VISTAS = ["espalda", "espalda", "lado", "tres_cuartos", "frente"];   /* tres cuartos de espalda: pendiente (Kontext devolvió una vista de frente) */
 function vista2D() {
   const r = toh3d.rumbo(), f = new THREE.Vector3(Math.sin(r), 0, Math.cos(r));
   const c = new THREE.Vector3(toh.position.x - camara.position.x, 0, toh.position.z - camara.position.z).normalize();
@@ -398,7 +398,7 @@ const botonEntrar = document.getElementById("entrar");
 /* Carga con fetch + createImageBitmap: decodifica fuera del hilo principal, no depende de <img>
    y permite pedir los bytes del mapa de profundidad sin conversión de color. */
 let cargadas = 0;
-const TOTAL = 8;
+const TOTAL = 7;
 async function textura(url, { datos = false } = {}) {
   const r = await fetch(url);
   if (!r.ok) throw new Error(url + " → " + r.status);
@@ -464,7 +464,7 @@ const cargas = mapa3D ? [Promise.resolve().then(() => {
 Promise.all([
   ...cargas,
   textura("../temas/assets/marca/toh-frente.webp").then((t) => { t.colorSpace = THREE.SRGBColorSpace; t.generateMipmaps = false; t.minFilter = THREE.LinearFilter; texToh.frente = t; ponerTextura("frente"); }),
-  ...["tres_cuartos", "lado", "tres_cuartos_espalda", "espalda"].map((n) => textura(`assets/toh/${n}.webp`)
+  ...["tres_cuartos", "lado", "espalda"].map((n) => textura(`assets/toh/${n}.webp`)
     .then((t) => { t.colorSpace = THREE.SRGBColorSpace; t.generateMipmaps = false; t.minFilter = THREE.LinearFilter; texToh[n] = t; })
     .catch(() => { cargadas++; })),   /* si falta una vista se usa la de frente */
   textura("../temas/assets/marca/toh-saludo.webp").then((t) => { t.colorSpace = THREE.SRGBColorSpace; t.generateMipmaps = false; t.minFilter = THREE.LinearFilter; texToh.saludo = t; }),
