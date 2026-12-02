@@ -43,3 +43,10 @@ _Nota: las horas de las primeras entradas eran estimaciones mías y no coinciden
 - 02:16 Vista de espalda lista y procesada (assets/toh/espalda.webp). Tres cuartos de espalda generándose.
 - 02:40 Vistas de Toh terminadas: tres_cuartos (3.4 min), espalda (28 min) y tres_cuartos_espalda (27 min; esperaron detrás del video del usuario). La de tres cuartos de espalda salió mal (Kontext devolvió una vista de frente): no se usa; en ese ángulo se muestra la de espalda. Pendiente reintentar con otra instrucción o semilla.
 - Plan completo. ComfyUI se deja corriendo porque tiene trabajos del usuario en cola.
+
+## Ronda 2 (2026-12-02, mañana)
+- Toh 2D: solo frente, lado y espalda; el otro lado en espejo.
+- Malla: en cada cuadro se elige la diagonal que sigue la forma (rombos en vez de escalones). Modelos regenerados.
+- Toh v3 texturizado (crearTohHibrido): forma low poly con texturas proyectadas desde los 3 sprites (ojos y pico dibujados), pico más grande, alas de una pieza ovalada, patas con 3 garras al frente y 1 atrás. Selector: Toh 2D / Toh 3D / Toh 3D texturizado.
+- Modelador (modelador.html), estilo MilkShape: modos vértices/aristas/caras, clic y Shift+clic, selección con caja, arrastrar para mover en el plano, rueda para empujar por la normal, Supr aplanar, Shift+Supr borrar con hueco, Ctrl+Z/Ctrl+Y, zonas caminable/pared/normal, textura opcional, exportar GLB y probar en el visor. Probado: empujar, aplanar, zona, borrar, deshacer, rehacer y exportar sobre el modelo real.
+- Pendiente de autorización: publicar hotel y pit con contraseña en el droplet (no en GitHub Pages, que es público).

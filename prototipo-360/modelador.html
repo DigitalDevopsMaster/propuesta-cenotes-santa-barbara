@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="es" data-modo="oscuro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Modelador · Recorrido 360</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito+Sans:opsz,wght@6..12,400;6..12,700;6..12,800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../temas/compartido/marca.css">
+<link rel="stylesheet" href="../temas/compartido/semantico.css">
+<link rel="stylesheet" href="../temas/compartido/base.css">
+<style>
+  html, body { height: 100%; overflow: hidden; }
+  [hidden] { display: none !important; }
+  .app { display: flex; flex-direction: column; height: 100%; }
+  .barra { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .8rem; padding: .5rem .8rem;
+    background: var(--color-superficie); border-bottom: var(--borde-ancho) solid var(--color-borde-suave); }
+  .barra h1 { font-family: var(--fuente-titulo); font-size: 1.15rem; margin-right: .4rem; }
+  .grupo { display: flex; align-items: center; gap: .25rem; }
+  .grupo > span { font-size: .72rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--color-texto-suave); margin-right: .15rem; }
+  .barra button, .barra select { min-height: 2.1rem; border-radius: .5rem; border: 2px solid var(--color-borde-suave); background: var(--color-fondo);
+    color: var(--color-texto); font-weight: 800; font-size: .8rem; padding: 0 .55rem; }
+  .barra button[aria-pressed="true"] { border-color: var(--color-cta-fondo); background: var(--color-superficie-alta); }
+  .barra button.accion { background: var(--color-cta-fondo); color: var(--color-cta-texto); border-color: transparent; }
+  .vista { position: relative; flex: 1; min-height: 0; }
+  .vista canvas { width: 100%; height: 100%; display: block; }
+  .caja-sel { position: absolute; border: 2px dashed var(--marca-marfil); background: color-mix(in srgb, var(--marca-marfil) 12%, transparent); pointer-events: none; }
+  .estado { display: flex; flex-wrap: wrap; gap: .3rem 1.2rem; padding: .35rem .8rem; font-size: .8rem; background: var(--color-superficie);
+    border-top: var(--borde-ancho) solid var(--color-borde-suave); color: var(--color-texto-suave); }
+  .estado b { color: var(--color-texto); }
+  .ayuda { position: absolute; right: .8rem; top: .8rem; max-width: 330px; padding: .8rem 1rem; border-radius: .8rem; font-size: .8rem; line-height: 1.5;
+    background: var(--color-velo-fuerte); color: var(--color-texto); border: var(--borde-ancho) solid var(--color-borde-suave); }
+  .ayuda h2 { font-family: var(--fuente-titulo); font-size: 1rem; margin-bottom: .3rem; }
+  .ayuda kbd { font-family: inherit; font-weight: 800; padding: 0 .3rem; border-radius: .25rem; border: 1px solid var(--color-borde); }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="barra" role="toolbar" aria-label="Herramientas del modelador">
+    <h1>Modelador</h1>
+    <div class="grupo"><span>Mapa</span>
+      <select id="mapa"><option value="gruta">Gruta</option><option value="hotel" data-local>Hotel (local)</option><option value="pit" data-local>Pit (local)</option></select>
+      <select id="modelo"><option value="small">Small</option><option value="large">Large</option></select>
+    </div>
+    <div class="grupo" role="group" aria-label="Seleccionar"><span>Seleccionar</span>
+      <button type="button" data-sel="v" title="Vértices (1)">1 Vértices</button>
+      <button type="button" data-sel="a" title="Aristas (2)">2 Aristas</button>
+      <button type="button" data-sel="c" title="Caras (3)">3 Caras</button>
+    </div>
+    <div class="grupo"><span>Editar</span>
+      <button type="button" id="aplanar" title="Supr">Aplanar</button>
+      <button type="button" id="borrar" title="Shift + Supr">Borrar (hueco)</button>
+      <button type="button" id="deshacer" title="Ctrl + Z">↶</button>
+      <button type="button" id="rehacer" title="Ctrl + Y">↷</button>
+    </div>
+    <div class="grupo"><span>Zona</span>
+      <button type="button" data-zona="1">Caminable</button>
+      <button type="button" data-zona="2">Pared</button>
+      <button type="button" data-zona="0">Normal</button>
+    </div>
+    <div class="grupo"><span>Ver</span>
+      <button type="button" id="textura" aria-pressed="false">Textura</button>
+      <button type="button" id="ver-ayuda" aria-pressed="true">Ayuda</button>
+    </div>
+    <div class="grupo">
+      <button type="button" id="exportar">Exportar GLB</button>
+      <button type="button" id="probar" class="accion">▶ Probar en el visor</button>
+    </div>
+  </div>
+  <div class="vista" id="vista">
+    <canvas id="lienzo" aria-label="Vista 3D del modelo para editar"></canvas>
+    <div class="caja-sel" id="caja" hidden></div>
+    <aside class="ayuda" id="ayuda">
+      <h2>Cómo editar</h2>
+      <div><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> vértices, aristas o caras</div>
+      <div><b>Clic</b> selecciona · <kbd>Shift</kbd>+clic suma o quita</div>
+      <div><b>Arrastrar en vacío</b>: selección con caja</div>
+      <div><b>Arrastrar lo seleccionado</b>: mover en su plano</div>
+      <div><b>Rueda</b> con selección: empujar hacia afuera / adentro (<kbd>Alt</kbd> fino)</div>
+      <div><kbd>Supr</kbd> aplanar · <kbd>Shift</kbd>+<kbd>Supr</kbd> borrar dejando hueco</div>
+      <div><kbd>Ctrl</kbd>+<kbd>Z</kbd> / <kbd>Ctrl</kbd>+<kbd>Y</kbd> deshacer / rehacer · <kbd>Esc</kbd> limpiar</div>
+      <div><b>Botón derecho</b> girar · <b>central</b> desplazar · <kbd>Ctrl</kbd>+rueda zoom · <kbd>F</kbd> enfocar</div>
+      <div>Doble clic: centrar la cámara en ese punto</div>
+    </aside>
+  </div>
+  <div class="estado" role="status"><span id="info">Cargando…</span><span id="seleccion"></span></div>
+</div>
+
+<script type="importmap">
+{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }
+</script>
+<script type="module">
+import * as THREE from "three";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+
+const MAPAS = {
+  gruta: { modelos: { small: "assets/escena-prueba.glb", large: "assets/escena-prueba-large.glb" }, panorama: "assets/panorama-prueba.jpg", altura: 1.6 },
+  hotel: { modelos: { small: "local/hotel/escena-small.glb", large: "local/hotel/escena-large.glb" }, panorama: "local/hotel/panorama.jpg", altura: 1.6 },
+  pit: { modelos: { small: "local/pit/escena-small.glb", large: "local/pit/escena-large.glb" }, panorama: "local/pit/panorama.jpg", altura: 2.0 },
+};
+const P = new URLSearchParams(location.search);
+const MAPA = MAPAS[P.get("mapa")] ? P.get("mapa") : "gruta", MODELO = P.get("modelo") === "large" ? "large" : "small", CFG = MAPAS[MAPA];
+const $ = (id) => document.getElementById(id);
+const css = getComputedStyle(document.documentElement), marca = (v) => new THREE.Color(css.getPropertyValue(v).trim());
+
+/* ================= Datos editables ================= */
+let verts = new Float32Array(0);           // x,y,z por vértice
+let fa, fb, fc, zona, viva;                // caras (triángulos)
+let nCaras = 0;
+const NOMBRE_ZONA = ["escena", "caminable", "pared"];
+
+/* ================= Escena ================= */
+const lienzo = $("lienzo");
+const renderer = new THREE.WebGLRenderer({ canvas: lienzo, antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.outputColorSpace = THREE.SRGBColorSpace;
+const escena = new THREE.Scene(); escena.background = marca("--marca-verde-profundo");
+escena.add(new THREE.HemisphereLight(0xffffff, 0x445544, 1.8)); const sol = new THREE.DirectionalLight(0xffffff, 1.2); sol.position.set(3, 8, 2); escena.add(sol);
+const camara = new THREE.PerspectiveCamera(65, 1, 0.05, 500);
+const orbita = { objetivo: new THREE.Vector3(0, 1.1, -2.5), ang: 0, inc: 0.35, dist: 4.5 };   /* dentro de la escena, mirando al frente */
+
+let atrPos = new THREE.BufferAttribute(verts, 3);
+const geoCaras = new THREE.BufferGeometry();
+const matZonas = [
+  new THREE.MeshLambertMaterial({ color: 0x9aa3a6, flatShading: true, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 }),
+  new THREE.MeshLambertMaterial({ color: marca("--marca-verde-identidad"), flatShading: true, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 }),
+  new THREE.MeshLambertMaterial({ color: marca("--marca-naranja-toh"), flatShading: true, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 }),
+];
+let matTextura = null, usarTextura = false;
+const mallaCaras = new THREE.Mesh(geoCaras, matZonas); mallaCaras.frustumCulled = false; escena.add(mallaCaras);
+const geoAristas = new THREE.BufferGeometry(), aristas = new THREE.LineSegments(geoAristas, new THREE.LineBasicMaterial({ color: 0x1d2b2e, transparent: true, opacity: 0.45 }));
+aristas.frustumCulled = false; escena.add(aristas);
+const resaltar = marca("--marca-marfil");
+const geoSelCaras = new THREE.BufferGeometry(), selCaras = new THREE.Mesh(geoSelCaras, new THREE.MeshBasicMaterial({ color: resaltar, transparent: true, opacity: 0.45, side: THREE.DoubleSide, depthTest: true, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
+selCaras.frustumCulled = false; escena.add(selCaras);
+const geoSelAristas = new THREE.BufferGeometry(), selAristas = new THREE.LineSegments(geoSelAristas, new THREE.LineBasicMaterial({ color: resaltar, depthTest: false }));
+selAristas.frustumCulled = false; selAristas.renderOrder = 5; escena.add(selAristas);
+const geoPuntos = new THREE.BufferGeometry(), puntos = new THREE.Points(geoPuntos, new THREE.PointsMaterial({ color: 0x0c2226, size: 4, sizeAttenuation: false }));
+puntos.frustumCulled = false; escena.add(puntos);
+const geoSelPuntos = new THREE.BufferGeometry(), selPuntos = new THREE.Points(geoSelPuntos, new THREE.PointsMaterial({ color: resaltar, size: 8, sizeAttenuation: false, depthTest: false }));
+selPuntos.frustumCulled = false; selPuntos.renderOrder = 6; escena.add(selPuntos);
+
+/* Índices de pantalla: caraDeTriangulo[k] = cara del k-ésimo triángulo dibujado */
+let caraDeTriangulo = new Int32Array(0), listaAristas = [];
+function reconstruirTopologia() {
+  const porZona = [[], [], []], mapa = [[], [], []], llaves = new Map();
+  for (let f = 0; f < nCaras; f++) {
+    if (!viva[f]) continue;
+    porZona[zona[f]].push(fa[f], fb[f], fc[f]); mapa[zona[f]].push(f);
+    for (const [a, b] of [[fa[f], fb[f]], [fb[f], fc[f]], [fc[f], fa[f]]]) { const k = a < b ? a * 1e7 + b : b * 1e7 + a; if (!llaves.has(k)) llaves.set(k, [Math.min(a, b), Math.max(a, b)]); }
+  }
+  const idx = [].concat(...porZona); geoCaras.setIndex(idx); geoCaras.clearGroups();
+  let ini = 0; porZona.forEach((z, i) => { geoCaras.addGroup(ini, z.length, i); ini += z.length; });
+  caraDeTriangulo = Int32Array.from([].concat(...mapa));
+  listaAristas = [...llaves.values()];
+  geoAristas.setIndex(listaAristas.flat());
+  geoCaras.computeBoundingSphere();
+  actualizarSeleccionVisual(); info();
+}
+function posicionesCambiaron() { atrPos.needsUpdate = true; geoCaras.computeBoundingSphere(); }
+
+/* ================= Carga ================= */
+async function cargar() {
+  try {
+    const g = await new GLTFLoader().loadAsync(CFG.modelos[MODELO]);
+    const bloques = [], offsets = new Map(); let total = 0;
+    g.scene.traverse((o) => {
+      if (!o.isMesh) return;
+      const pos = o.geometry.attributes.position;
+      if (!offsets.has(pos)) { offsets.set(pos, total); bloques.push(pos); total += pos.count; }
+    });
+    verts = new Float32Array(total * 3); let off = 0;
+    for (const pos of bloques) { for (let i = 0; i < pos.count; i++) verts.set([pos.getX(i), pos.getY(i), pos.getZ(i)], (off + i) * 3); off += pos.count; }
+    const A = [], B = [], C = [], Z = [];
+    g.scene.traverse((o) => {
+      if (!o.isMesh) return;
+      const base = offsets.get(o.geometry.attributes.position), z = o.name === "caminable" ? 1 : o.name === "pared" ? 2 : 0, ix = o.geometry.index;
+      for (let k = 0; k < ix.count; k += 3) { A.push(base + ix.getX(k)); B.push(base + ix.getX(k + 1)); C.push(base + ix.getX(k + 2)); Z.push(z); }
+    });
+    nCaras = A.length; fa = Int32Array.from(A); fb = Int32Array.from(B); fc = Int32Array.from(C); zona = Uint8Array.from(Z); viva = new Uint8Array(nCaras).fill(1);
+    atrPos = new THREE.BufferAttribute(verts, 3); atrPos.setUsage(THREE.DynamicDrawUsage);
+    for (const geo of [geoCaras, geoAristas, geoSelCaras, geoSelAristas, geoPuntos, geoSelPuntos]) geo.setAttribute("position", atrPos);
+    geoPuntos.setDrawRange(0, total);
+    reconstruirTopologia(); historial.length = 0; futuro.length = 0;
+    if (P.has("prueba")) prueba();
+  } catch (e) { $("info").textContent = "No se pudo cargar el modelo: " + e.message; }
+}
+
+/* ================= Selección ================= */
+let modoSel = "c";
+const sel = new Set();          // ids de vértices, aristas (índice en listaAristas) o caras
+function verticesSeleccionados() {
+  const s = new Set();
+  if (modoSel === "v") sel.forEach((v) => s.add(v));
+  else if (modoSel === "a") sel.forEach((e) => { const [a, b] = listaAristas[e]; s.add(a); s.add(b); });
+  else sel.forEach((f) => { s.add(fa[f]); s.add(fb[f]); s.add(fc[f]); });
+  return s;
+}
+function carasTocadas(vs) { const r = []; for (let f = 0; f < nCaras; f++) if (viva[f] && (vs.has(fa[f]) || vs.has(fb[f]) || vs.has(fc[f]))) r.push(f); return r; }
+function actualizarSeleccionVisual() {
+  geoSelCaras.setIndex(modoSel === "c" ? [...sel].flatMap((f) => [fa[f], fb[f], fc[f]]) : []);
+  geoSelAristas.setIndex(modoSel === "a" ? [...sel].flatMap((e) => listaAristas[e]) : modoSel === "c" ? [...sel].flatMap((f) => [fa[f], fb[f], fb[f], fc[f], fc[f], fa[f]]) : []);
+  geoSelPuntos.setIndex(modoSel === "v" ? [...sel] : []);
+  puntos.visible = modoSel === "v";
+  $("seleccion").innerHTML = sel.size ? `<b>${sel.size}</b> ${({ v: "vértices", a: "aristas", c: "caras" })[modoSel]} seleccionados · ${verticesSeleccionados().size} vértices afectados` : "Nada seleccionado";
+}
+function ponerModoSel(m) { modoSel = m; sel.clear(); document.querySelectorAll("[data-sel]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.sel === m))); actualizarSeleccionVisual(); }
+const V = (i) => new THREE.Vector3(verts[i * 3], verts[i * 3 + 1], verts[i * 3 + 2]);
+function normalCara(f) { const a = V(fa[f]), b = V(fb[f]), c = V(fc[f]); return b.sub(a).cross(c.sub(a)).normalize(); }
+function elementoEn(golpe) {
+  const f = caraDeTriangulo[golpe.faceIndex]; if (f === undefined) return null;
+  if (modoSel === "c") return f;
+  const p = golpe.point;
+  if (modoSel === "v") return [fa[f], fb[f], fc[f]].reduce((m, v) => (V(v).distanceToSquared(p) < V(m).distanceToSquared(p) ? v : m));
+  let mejor = null, dm = Infinity;
+  for (const [a, b] of [[fa[f], fb[f]], [fb[f], fc[f]], [fc[f], fa[f]]]) {
+    const d = new THREE.Line3(V(a), V(b)).closestPointToPoint(p, true, new THREE.Vector3()).distanceTo(p);
+    if (d < dm) { dm = d; mejor = listaAristas.findIndex(([x, y]) => x === Math.min(a, b) && y === Math.max(a, b)); }
+  }
+  return mejor;
+}
+
+/* ================= Historial ================= */
+const historial = [], futuro = [];
+const foto = () => ({ verts: verts.slice(), viva: viva.slice(), zona: zona.slice() });
+function guardar() { historial.push(foto()); if (historial.length > 40) historial.shift(); futuro.length = 0; }
+function restaurar(f) { verts.set(f.verts); viva.set(f.viva); zona.set(f.zona); posicionesCambiaron(); sel.clear(); reconstruirTopologia(); }
+function deshacer() { const h = historial.pop(); if (!h) return; futuro.push(foto()); restaurar(h); }
+function rehacer() { const h = futuro.pop(); if (!h) return; historial.push(foto()); restaurar(h); }
+
+/* ================= Operaciones ================= */
+function normalPromedio(vs) {
+  const n = new THREE.Vector3(); const caras = modoSel === "c" ? [...sel] : carasTocadas(vs);
+  for (const f of caras) n.add(normalCara(f));
+  if (n.lengthSq() < 1e-9) n.set(0, 1, 0);
+  return n.normalize();
+}
+function empujar(distancia) {   /* rueda: mueve la selección a lo largo de su normal */
+  const vs = verticesSeleccionados(); if (!vs.size) return;
+  const n = normalPromedio(vs).multiplyScalar(distancia);
+  for (const v of vs) { verts[v * 3] += n.x; verts[v * 3 + 1] += n.y; verts[v * 3 + 2] += n.z; }
+  posicionesCambiaron();
+}
+function aplanar() {   /* Supr: lleva la selección a un solo plano */
+  const vs = verticesSeleccionados(); if (vs.size < 3) return; guardar();
+  const c = new THREE.Vector3(); vs.forEach((v) => c.add(V(v))); c.divideScalar(vs.size);
+  const n = normalPromedio(vs), plano = new THREE.Plane().setFromNormalAndCoplanarPoint(n, c), q = new THREE.Vector3();
+  for (const v of vs) { plano.projectPoint(V(v), q); verts.set([q.x, q.y, q.z], v * 3); }
+  posicionesCambiaron(); reconstruirTopologia();
+}
+function borrarConHueco() {   /* Shift+Supr: quita caras y deja el hueco */
+  const caras = modoSel === "c" ? [...sel] : carasTocadas(verticesSeleccionados()); if (!caras.length) return; guardar();
+  for (const f of caras) viva[f] = 0; sel.clear(); reconstruirTopologia();
+}
+function ponerZona(z) {
+  const caras = modoSel === "c" ? [...sel] : carasTocadas(verticesSeleccionados()); if (!caras.length) return; guardar();
+  for (const f of caras) zona[f] = z; reconstruirTopologia();
+}
+
+/* ================= Entrada ================= */
+const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
+function apuntar(e) { const r = lienzo.getBoundingClientRect(); ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1); ray.setFromCamera(ndc, camara); }
+function golpear(e) { apuntar(e); return ray.intersectObject(mallaCaras, false)[0] || null; }
+let gesto = null;
+lienzo.addEventListener("contextmenu", (e) => e.preventDefault());
+lienzo.addEventListener("pointerdown", (e) => {
+  lienzo.setPointerCapture(e.pointerId);
+  if (e.button === 2) { gesto = { tipo: "girar", x: e.clientX, y: e.clientY }; return; }
+  if (e.button === 1) { gesto = { tipo: "desplazar", x: e.clientX, y: e.clientY }; e.preventDefault(); return; }
+  const h = golpear(e), el = h ? elementoEn(h) : null;
+  if (h && el !== null && sel.has(el)) {   /* arrastrar lo seleccionado */
+    const vs = verticesSeleccionados();
+    const n = modoSel === "c" ? normalPromedio(vs) : camara.getWorldDirection(new THREE.Vector3()).negate();
+    gesto = { tipo: "mover", plano: new THREE.Plane().setFromNormalAndCoplanarPoint(n, h.point), inicio: h.point.clone(), vs, base: new Map([...vs].map((v) => [v, V(v)])), guardado: false };
+  } else gesto = { tipo: "seleccionar", x: e.clientX, y: e.clientY, agregar: e.shiftKey, golpe: h };
+});
+lienzo.addEventListener("pointermove", (e) => {
+  if (!gesto) return;
+  if (gesto.tipo === "girar") { orbita.ang -= (e.clientX - gesto.x) * 0.006; orbita.inc = Math.min(1.5, Math.max(-1.3, orbita.inc + (e.clientY - gesto.y) * 0.005)); gesto.x = e.clientX; gesto.y = e.clientY; }
+  else if (gesto.tipo === "desplazar") {
+    const k = orbita.dist * 0.0015, der = new THREE.Vector3().setFromMatrixColumn(camara.matrix, 0), arr = new THREE.Vector3().setFromMatrixColumn(camara.matrix, 1);
+    orbita.objetivo.addScaledVector(der, -(e.clientX - gesto.x) * k).addScaledVector(arr, (e.clientY - gesto.y) * k); gesto.x = e.clientX; gesto.y = e.clientY;
+  } else if (gesto.tipo === "mover") {
+    apuntar(e); const p = ray.ray.intersectPlane(gesto.plano, new THREE.Vector3()); if (!p) return;
+    if (!gesto.guardado) { guardar(); gesto.guardado = true; }
+    const d = p.sub(gesto.inicio);
+    for (const [v, b] of gesto.base) verts.set([b.x + d.x, b.y + d.y, b.z + d.z], v * 3);
+    posicionesCambiaron();
+  } else if (gesto.tipo === "seleccionar" && Math.hypot(e.clientX - gesto.x, e.clientY - gesto.y) > 5) {
+    const c = $("caja"), r = $("vista").getBoundingClientRect(); c.hidden = false;
+    Object.assign(c.style, { left: Math.min(e.clientX, gesto.x) - r.left + "px", top: Math.min(e.clientY, gesto.y) - r.top + "px", width: Math.abs(e.clientX - gesto.x) + "px", height: Math.abs(e.clientY - gesto.y) + "px" });
+    gesto.caja = [gesto.x, gesto.y, e.clientX, e.clientY];
+  }
+});
+lienzo.addEventListener("pointerup", (e) => {
+  if (!gesto) return;
+  if (gesto.tipo === "mover") reconstruirTopologia();
+  if (gesto.tipo === "seleccionar") {
+    if (!gesto.agregar) sel.clear();
+    if (gesto.caja) seleccionarCaja(gesto.caja);
+    else if (gesto.golpe) { const el = elementoEn(gesto.golpe); if (el !== null) { if (gesto.agregar && sel.has(el)) sel.delete(el); else sel.add(el); } }
+    $("caja").hidden = true; actualizarSeleccionVisual();
+  }
+  gesto = null;
+});
+function seleccionarCaja([x1, y1, x2, y2]) {
+  const r = lienzo.getBoundingClientRect(), minX = Math.min(x1, x2), maxX = Math.max(x1, x2), minY = Math.min(y1, y2), maxY = Math.max(y1, y2), p = new THREE.Vector3();
+  const dentro = (i) => { p.set(verts[i * 3], verts[i * 3 + 1], verts[i * 3 + 2]).project(camara); if (p.z > 1) return false;
+    const sx = r.left + (p.x + 1) / 2 * r.width, sy = r.top + (1 - p.y) / 2 * r.height; return sx >= minX && sx <= maxX && sy >= minY && sy <= maxY; };
+  if (modoSel === "v") { const usados = new Set(); for (let f = 0; f < nCaras; f++) if (viva[f]) { usados.add(fa[f]); usados.add(fb[f]); usados.add(fc[f]); } usados.forEach((v) => { if (dentro(v)) sel.add(v); }); }
+  else if (modoSel === "a") listaAristas.forEach(([a, b], i) => { if (dentro(a) && dentro(b)) sel.add(i); });
+  else for (let f = 0; f < nCaras; f++) if (viva[f] && dentro(fa[f]) && dentro(fb[f]) && dentro(fc[f])) sel.add(f);
+}
+lienzo.addEventListener("dblclick", (e) => { const h = golpear(e); if (h) orbita.objetivo.copy(h.point); });
+let rondaRueda = null;
+lienzo.addEventListener("wheel", (e) => {
+  e.preventDefault();
+  if (sel.size && !e.ctrlKey) {
+    if (!rondaRueda) { guardar(); }
+    clearTimeout(rondaRueda); rondaRueda = setTimeout(() => { rondaRueda = null; reconstruirTopologia(); }, 400);
+    empujar((e.deltaY < 0 ? 1 : -1) * (e.altKey ? 0.02 : 0.1));
+  } else orbita.dist = Math.min(80, Math.max(0.5, orbita.dist * (1 + e.deltaY * 0.001)));
+}, { passive: false });
+addEventListener("keydown", (e) => {
+  if (e.target.tagName === "SELECT") return;
+  const k = e.key.toLowerCase();
+  if ((e.ctrlKey || e.metaKey) && k === "z") { e.preventDefault(); e.shiftKey ? rehacer() : deshacer(); return; }
+  if ((e.ctrlKey || e.metaKey) && k === "y") { e.preventDefault(); rehacer(); return; }
+  if (k === "1") ponerModoSel("v"); if (k === "2") ponerModoSel("a"); if (k === "3") ponerModoSel("c");
+  if (e.key === "Delete" || e.key === "Supr") { e.preventDefault(); e.shiftKey ? borrarConHueco() : aplanar(); }
+  if (e.key === "Escape") { sel.clear(); actualizarSeleccionVisual(); }
+  if (k === "f" && sel.size) { const c = new THREE.Vector3(), vs = verticesSeleccionados(); vs.forEach((v) => c.add(V(v))); orbita.objetivo.copy(c.divideScalar(vs.size)); }
+});
+
+/* ================= Botones ================= */
+document.querySelectorAll("[data-sel]").forEach((b) => b.addEventListener("click", () => ponerModoSel(b.dataset.sel)));
+document.querySelectorAll("[data-zona]").forEach((b) => b.addEventListener("click", () => ponerZona(+b.dataset.zona)));
+$("aplanar").addEventListener("click", aplanar); $("borrar").addEventListener("click", borrarConHueco);
+$("deshacer").addEventListener("click", deshacer); $("rehacer").addEventListener("click", rehacer);
+$("ver-ayuda").addEventListener("click", (e) => { const v = $("ayuda").hidden = !$("ayuda").hidden; e.currentTarget.setAttribute("aria-pressed", String(!v)); });
+$("mapa").value = MAPA; $("modelo").value = MODELO;
+for (const id of ["mapa", "modelo"]) $(id).addEventListener("change", () => { const q = new URLSearchParams(location.search); q.set("mapa", $("mapa").value); q.set("modelo", $("modelo").value); location.search = q; });
+if (!/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) document.querySelectorAll("[data-local]").forEach((o) => o.remove());
+$("textura").addEventListener("click", async (e) => {
+  usarTextura = !usarTextura; e.currentTarget.setAttribute("aria-pressed", String(usarTextura));
+  if (usarTextura && !matTextura) {
+    $("info").textContent = "Cargando la foto…";
+    const bmp = await createImageBitmap(await (await fetch(CFG.panorama)).blob(), { imageOrientation: "flipY" });
+    const t = new THREE.Texture(bmp); t.flipY = false; t.colorSpace = THREE.SRGBColorSpace; t.generateMipmaps = false; t.minFilter = THREE.LinearFilter; t.needsUpdate = true;
+    matTextura = new THREE.ShaderMaterial({ uniforms: { foto: { value: t }, centro: { value: new THREE.Vector3(0, CFG.altura, 0) } }, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1,
+      vertexShader: "varying vec3 vM; void main(){ vec4 m = modelMatrix * vec4(position,1.0); vM = m.xyz; gl_Position = projectionMatrix * viewMatrix * m; }",
+      fragmentShader: `uniform sampler2D foto; uniform vec3 centro; varying vec3 vM; const float PI = 3.14159265;
+        void main(){ vec3 d = normalize(vM - centro); gl_FragColor = texture2D(foto, vec2(0.5 + atan(d.x, -d.z) / (2.0*PI), 0.5 + asin(clamp(d.y,-1.0,1.0)) / PI));
+        #include <colorspace_fragment>
+        }` });
+    info();
+  }
+  mallaCaras.material = usarTextura && matTextura ? [matTextura, matTextura, matTextura] : matZonas;
+});
+
+/* ================= Exportar ================= */
+function glb() {
+  const nombres = [], indices = [];
+  for (let z = 0; z < 3; z++) { const l = []; for (let f = 0; f < nCaras; f++) if (viva[f] && zona[f] === z) l.push(fa[f], fb[f], fc[f]); if (l.length) { nombres.push(NOMBRE_ZONA[z]); indices.push(new Uint32Array(l)); } }
+  const pos = verts, partes = [new Uint8Array(pos.buffer.slice(0))], vistas = [{ buffer: 0, byteOffset: 0, byteLength: pos.byteLength, target: 34962 }];
+  const min = [Infinity, Infinity, Infinity], max = [-Infinity, -Infinity, -Infinity];
+  for (let k = 0; k < pos.length; k += 3) for (let a = 0; a < 3; a++) { min[a] = Math.min(min[a], pos[k + a]); max[a] = Math.max(max[a], pos[k + a]); }
+  const accesores = [{ bufferView: 0, componentType: 5126, count: pos.length / 3, type: "VEC3", min, max }], mallas = [], nodos = [];
+  let off = pos.byteLength;
+  indices.forEach((ix, i) => { partes.push(new Uint8Array(ix.buffer)); vistas.push({ buffer: 0, byteOffset: off, byteLength: ix.byteLength, target: 34963 }); off += ix.byteLength;
+    accesores.push({ bufferView: i + 1, componentType: 5125, count: ix.length, type: "SCALAR" }); mallas.push({ name: nombres[i], primitives: [{ attributes: { POSITION: 0 }, indices: i + 1, mode: 4 }] }); nodos.push({ name: nombres[i], mesh: i }); });
+  const json = { asset: { version: "2.0", generator: "modelador360" }, scene: 0, scenes: [{ nodes: nodos.map((_, i) => i) }], nodes: nodos, meshes: mallas, buffers: [{ byteLength: off }], bufferViews: vistas, accessors: accesores };
+  let js = new TextEncoder().encode(JSON.stringify(json)); js = new Uint8Array([...js, ...new Array((4 - js.length % 4) % 4).fill(32)]);
+  const total = 28 + js.length + off, buf = new ArrayBuffer(total), dv = new DataView(buf), u8 = new Uint8Array(buf);
+  dv.setUint32(0, 0x46546C67, true); dv.setUint32(4, 2, true); dv.setUint32(8, total, true); dv.setUint32(12, js.length, true); dv.setUint32(16, 0x4E4F534A, true); u8.set(js, 20);
+  let p = 20 + js.length; dv.setUint32(p, off, true); dv.setUint32(p + 4, 0x004E4942, true); p += 8; for (const parte of partes) { u8.set(parte, p); p += parte.length; }
+  return new Blob([buf], { type: "model/gltf-binary" });
+}
+$("exportar").addEventListener("click", () => { const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(glb()), download: `escena-${MAPA}-${MODELO}-modelada.glb` }); a.click(); });
+$("probar").addEventListener("click", () => window.open(`index.html?mapa=${MAPA}&glb=${encodeURIComponent(URL.createObjectURL(glb()))}`, "_blank"));
+
+/* ================= Bucle ================= */
+function info() { const vivas = viva ? viva.reduce((s, x) => s + x, 0) : 0; $("info").innerHTML = `<b>${MAPA}</b> · ${MODELO} · ${vivas.toLocaleString("es-MX")} caras · ${(verts.length / 3).toLocaleString("es-MX")} vértices${usarTextura && !matTextura ? " · cargando foto…" : ""}`; }
+function ajustar() { const r = lienzo.getBoundingClientRect(); renderer.setSize(r.width, r.height, false); camara.aspect = r.width / Math.max(1, r.height); camara.updateProjectionMatrix(); }
+function bucle() {
+  const o = orbita.objetivo;
+  camara.position.set(o.x + Math.sin(orbita.ang) * Math.cos(orbita.inc) * orbita.dist, o.y + Math.sin(orbita.inc) * orbita.dist, o.z + Math.cos(orbita.ang) * Math.cos(orbita.inc) * orbita.dist);
+  camara.lookAt(o); renderer.render(escena, camara); requestAnimationFrame(bucle);
+}
+addEventListener("resize", ajustar); ajustar(); ponerModoSel("c"); bucle(); cargar();
+
+/* ================= Prueba automática (?prueba) ================= */
+function prueba() {
+  const r = { caras: nCaras };
+  // elegir caras cercanas al frente de la cámara de captura
+  const objetivo = []; for (let f = 0; f < nCaras && objetivo.length < 30; f++) { const c = V(fa[f]); if (c.z < -2 && c.z > -6 && Math.abs(c.x) < 2 && c.y < 1) objetivo.push(f); }
+  ponerModoSel("c"); objetivo.forEach((f) => sel.add(f)); r.seleccion = sel.size;
+  const y0 = V(fa[objetivo[0]]).y; guardar(); empujar(0.5); r.empujar = +(V(fa[objetivo[0]]).y - y0).toFixed(3);
+  aplanar(); const ys = [...verticesSeleccionados()].map((v) => verts[v * 3 + 1]); r.aplanarRango = +(Math.max(...ys) - Math.min(...ys)).toFixed(3);
+  ponerZona(2); r.pared = zona[objetivo[0]];
+  borrarConHueco(); r.vivasTrasBorrar = viva.reduce((s, x) => s + x, 0);
+  deshacer(); r.vivasTrasDeshacer = viva.reduce((s, x) => s + x, 0); rehacer(); r.vivasTrasRehacer = viva.reduce((s, x) => s + x, 0);
+  ponerModoSel("a"); sel.add(0); r.aristas = listaAristas.length; r.verticesDeArista = verticesSeleccionados().size;
+  glb().arrayBuffer().then((b) => { r.glbKB = Math.round(b.byteLength / 1024); const pre = document.createElement("pre"); pre.id = "resultado"; pre.textContent = JSON.stringify(r); document.body.appendChild(pre); });
+}
+</script>
+</body>
+</html>
