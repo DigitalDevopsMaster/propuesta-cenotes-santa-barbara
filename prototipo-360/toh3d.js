@@ -13,6 +13,9 @@ export const COLORES_TOH = {
   ala: 0xf07a1e,         // naranja de las alas
   puntaAla: 0x1f9aa8,    // turquesa de las puntas y la cola
   patas: 0x55585c,
+  visor: 0x1f9aa8,       // marco del visor de snorkel
+  vidrio: 0xbfe9f0,
+  tubo: 0xcb7137,        // naranja Toh
 };
 
 export function crearToh3D(THREE) {
@@ -59,10 +62,19 @@ export function crearToh3D(THREE) {
     cuerpo.add(pata); patas.push({ pata, lado });
   }
   cuerpo.add(torso, cabeza);
+  // Snorkel: visor sobre los ojos y tubo al costado (solo bajo el agua)
+  const snorkel = new THREE.Group(); snorkel.visible = false;
+  const marco = malla(new THREE.TorusGeometry(0.2, 0.035, 5, 14), COLORES_TOH.visor, 0, 0.04, 0.24, 1.25, 0.75, 1);
+  const vidrio = new THREE.Mesh(new THREE.CircleGeometry(0.2, 14), new THREE.MeshLambertMaterial({ color: COLORES_TOH.vidrio, transparent: true, opacity: 0.35 }));
+  vidrio.position.set(0, 0.04, 0.245); vidrio.scale.set(1.25, 0.75, 1);
+  const correa = malla(new THREE.TorusGeometry(0.305, 0.02, 4, 18), COLORES_TOH.visor, 0, 0.04, 0, 1, 0.85, 1); correa.rotation.x = Math.PI / 2;
+  const tubo = malla(new THREE.CylinderGeometry(0.03, 0.03, 0.55, 6), COLORES_TOH.tubo, 0.3, 0.22, 0.05);
+  const boquilla = malla(new THREE.CylinderGeometry(0.03, 0.03, 0.18, 6), COLORES_TOH.tubo, 0.22, -0.06, 0.18); boquilla.rotation.x = Math.PI / 2;
+  snorkel.add(marco, vidrio, correa, tubo, boquilla); cabeza.add(snorkel);
 
   let rumbo = 0;
   /* Llamar en cada cuadro. direccion: vector de movimiento (o null), enAire: bool */
-  function actualizar(t, dt, direccion, enAire, animar) {
+  function actualizar(t, dt, direccion, enAire, animar, nadando = false) {
     if (direccion && direccion.lengthSq() > 1e-6) {
       const objetivo = Math.atan2(direccion.x, direccion.z);
       let d = objetivo - rumbo; d = Math.atan2(Math.sin(d), Math.cos(d));
@@ -74,8 +86,16 @@ export function crearToh3D(THREE) {
     cuerpo.position.y = caminando && !enAire ? Math.abs(Math.sin(f)) * 0.06 : 0;
     cuerpo.rotation.z = caminando && !enAire ? Math.sin(f) * 0.12 : 0;   // contoneo
     for (const { pata, lado } of patas) pata.rotation.x = caminando && !enAire ? Math.sin(f + (lado > 0 ? 0 : Math.PI)) * 0.6 : 0;
-    for (const { ala, lado } of alas) ala.rotation.z = (enAire && animar ? 0.9 + Math.sin(t * 28) * 0.6 : 0.12) * lado;
+    if (nadando) {   // nado: alas lentas como brazadas, cuerpo inclinado al avanzar
+      for (const { ala, lado } of alas) ala.rotation.z = (animar ? 0.6 + Math.sin(t * 5) * 0.5 : 0.4) * lado;
+      cuerpo.rotation.x = caminando ? 0.45 : Math.sin(t * 1.5) * 0.06;
+      cuerpo.position.y = animar ? Math.sin(t * 2) * 0.05 : 0; cuerpo.rotation.z = 0;
+      for (const { pata } of patas) pata.rotation.x = animar ? Math.sin(t * 6) * 0.4 : 0;
+    } else {
+      cuerpo.rotation.x = 0;
+      for (const { ala, lado } of alas) ala.rotation.z = (enAire && animar ? 0.9 + Math.sin(t * 28) * 0.6 : 0.12) * lado;
+    }
     cabeza.rotation.x = caminando ? Math.sin(f * 2) * 0.05 : 0;
   }
-  return { grupo: g, actualizar, rumbo: () => rumbo };
+  return { grupo: g, actualizar, rumbo: () => rumbo, ponerSnorkel: (on) => { snorkel.visible = on; } };
 }

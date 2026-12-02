@@ -42,7 +42,7 @@ def muestrear(d, lejos, cols, filas):
     return prof, lej
 
 
-def construir(prof, lej, altura, corte, alto_grados=25.0, alto_dist=12.0):
+def construir(prof, lej, altura, corte, alto_grados=25.0, alto_dist=12.0, nadir=62.0):
     filas, cols = prof.shape[0] - 1, prof.shape[1] - 1
     pos = []
     for j in range(filas + 1):
@@ -53,6 +53,9 @@ def construir(prof, lej, altura, corte, alto_grados=25.0, alto_dist=12.0):
             th = (u - 0.5) * 2 * math.pi
             dvec = (math.sin(th) * math.cos(el), math.sin(el), -math.cos(th) * math.cos(el))
             z = min(prof[j, i], 60.0)
+            if el < -math.radians(nadir):          # bajo la cámara: trípode/logo; ahí siempre es piso
+                z = altura / math.sin(-el)
+                prof[j, i] = z; lej[j, i] = False
             pos.append((dvec[0] * z, altura + dvec[1] * z, dvec[2] * z))
     pos = np.array(pos, np.float32)
     idx = []

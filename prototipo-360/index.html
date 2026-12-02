@@ -130,6 +130,9 @@
       <button type="button" data-toh="3d" aria-pressed="false">Toh 3D low poly</button>
     </div>
     <div class="interruptores">
+      <button type="button" id="poligonos" aria-pressed="false">▦ Ver polígonos</button>
+    </div>
+    <div class="interruptores">
       <button type="button" id="regresar">↩ Regresar a Toh</button>
       <button type="button" id="saltar">⤒ Saltar</button>
     </div>
@@ -182,17 +185,36 @@ import { crearMapaInventado } from "./mapa-inventado.js";
 
 /* ================= Configuración de la escena =================
    En el producto esto vendrá de un archivo por escena (JSON). */
-const ESCENA = {
-  panorama: "assets/panorama-prueba.jpg",
-  modelos: { small: "assets/escena-prueba.glb", large: "assets/escena-prueba-large.glb" },  /* herramientas/modelo360.py */
-  alturaCamara: 1.6,
-  cascada: { u0: 0.343, v0: 0.455, u1: 0.37, v1: 0.585, distancia: 9.2 },  // región de la foto con la cascada
-  arroyo: { u: 0.83, v: 0.22, distancia: 4.0 },
-  letrero: { x: -3.2, z: -4.4 },
-  inicioToh: { x: -1.6, z: -1.2 },
-  anguloInicial: 0.94,
-  limiteCaminar: { profundidad: 25, proyeccion: 10, esfera: 10, skybox: 10 },
+/* Mapas con foto 360. Los marcados "local" usan fotos de terceros y no se publican. */
+const SIN_CASCADA = { u0: 2, v0: 2, u1: 3, v1: 3, distancia: 1 };
+const MAPAS = {
+  gruta: {
+    panorama: "assets/panorama-prueba.jpg",
+    modelos: { small: "assets/escena-prueba.glb", large: "assets/escena-prueba-large.glb" },  /* herramientas/modelo360.py */
+    cascada: { u0: 0.343, v0: 0.455, u1: 0.37, v1: 0.585, distancia: 9.2 },  // región de la foto con la cascada
+    arroyo: { u: 0.83, v: 0.22, distancia: 4.0 },
+    letrero: { x: -3.2, z: -4.4 }, inicioToh: { x: -1.6, z: -1.2 }, anguloInicial: 0.94,
+    credito: "Foto 360 de prueba: “Blue Grotto”, Greg Zaal · Poly Haven (CC0). Profundidad: Depth Anything V2. Cascada animada y sonidos provisionales.",
+  },
+  hotel: {
+    panorama: "local/hotel/panorama.jpg",
+    modelos: { small: "local/hotel/escena-small.glb", large: "local/hotel/escena-large.glb" },
+    cascada: SIN_CASCADA, arroyo: { u: 0.5, v: 0.44, distancia: 9 },
+    letrero: { x: 2.2, z: -2.6 }, inicioToh: { x: 0.6, z: -1.2 }, anguloInicial: 0, pisoExtendido: 30,
+    textoLetrero: { titulo: "Alberca", parrafo: "Escena de prueba del hotel: la malla se calculó desde una sola foto 360. Activa “Ver polígonos” para ver la geometría.", puntos: ["Piso completado bajo jardineras y muros", "Lo oculto en la foto no se puede reconstruir", "Lo lejano queda en el skybox"] },
+    credito: "PRUEBA LOCAL. Foto 360: recorrido Hotel Elegance Blue de digital-editorial (derechos de terceros, no publicar). Piso completado debajo de lo que tapa la foto.",
+  },
+  pit: {
+    panorama: "local/pit/panorama.jpg",
+    modelos: { small: "local/pit/escena-small.glb", large: "local/pit/escena-large.glb" },
+    cascada: SIN_CASCADA, arroyo: { u: 0.5, v: 0.3, distancia: 6 },
+    letrero: { x: 2, z: -2 }, inicioToh: { x: 0.5, z: -1 }, anguloInicial: 0, agua: true,
+    textoLetrero: { titulo: "Pit Cenote", parrafo: "Escena bajo el agua: Toh nada con visor y snorkel.", puntos: ["Espacio: subir", "Shift o C: bajar", "Las burbujas salen del snorkel"] },
+    credito: "PRUEBA LOCAL. Foto 360: Pit Cenote, AirPano (derechos de terceros, no publicar).",
+  },
 };
+const ESCENA = Object.assign({ alturaCamara: 1.6, limiteCaminar: { profundidad: 25, proyeccion: 10, esfera: 10, skybox: 10 } },
+  MAPAS[new URLSearchParams(location.search).get("mapa")] || MAPAS.gruta);
 const URL_PARAMS = new URLSearchParams(location.search);
 const MAPA = URL_PARAMS.get("mapa") || "gruta";   /* gruta (foto) · inventado (3D) · hotel y pit (solo local) */
 
@@ -297,7 +319,7 @@ toh.position.set(ESCENA.inicioToh.x, 0, ESCENA.inicioToh.z);
 const sombra = new THREE.Mesh(new THREE.CircleGeometry(0.42, 32), new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.35, depthWrite: false }));
 sombra.rotation.x = -Math.PI / 2; sombra.position.y = 0.02; toh.add(sombra);
 const texToh = {};
-const spriteToh = new THREE.Sprite(new THREE.SpriteMaterial({ transparent: true }));
+const spriteToh = new THREE.Sprite(new THREE.SpriteMaterial({ transparent: true, alphaTest: 0.4 }));   /* lo transparente no tapa lo de atrás */
 spriteToh.center.set(0.5, 0); toh.add(spriteToh);
 let espejo = 1;
 function ponerTextura(nombre, voltear = 1) {
@@ -305,6 +327,26 @@ function ponerTextura(nombre, voltear = 1) {
   if (spriteToh.material.map !== t) { spriteToh.material.map = t; spriteToh.material.needsUpdate = true; }
   const alto = 1.1; espejo = voltear;
   spriteToh.scale.set(alto * t.image.width / t.image.height * voltear, alto, 1);
+}
+/* Burbujas (solo bajo el agua) */
+const NB = 40, posBurbujas = new Float32Array(NB * 3), vidaBurbujas = new Float32Array(NB);
+const burbujas = new THREE.Points(new THREE.BufferGeometry().setAttribute("position", new THREE.BufferAttribute(posBurbujas, 3)),
+  new THREE.PointsMaterial({ color: 0xdff6fa, size: 0.07, transparent: true, opacity: 0.75, depthWrite: false }));
+burbujas.visible = false; burbujas.frustumCulled = false; escena.add(burbujas);
+let siguienteBurbuja = 0;
+function moverBurbujas(dt, t) {
+  for (let i = 0; i < NB; i++) {
+    if (vidaBurbujas[i] <= 0) continue;
+    vidaBurbujas[i] -= dt;
+    posBurbujas[i * 3 + 1] += dt * 0.8; posBurbujas[i * 3] += Math.sin(t * 3 + i) * dt * 0.08;
+    if (vidaBurbujas[i] <= 0) posBurbujas[i * 3 + 1] = -999;
+  }
+  if (t > siguienteBurbuja) {
+    const i = Math.floor(Math.random() * NB); vidaBurbujas[i] = 3;
+    posBurbujas.set([toh.position.x + (Math.random() - 0.5) * 0.15, toh.position.y + 1.05, toh.position.z + (Math.random() - 0.5) * 0.15], i * 3);
+    siguienteBurbuja = t + 0.25 + Math.random() * 0.5;
+  }
+  burbujas.geometry.attributes.position.needsUpdate = true;
 }
 /* Toh 3D low poly */
 const toh3d = crearToh3D(THREE); toh.add(toh3d.grupo); toh3d.grupo.visible = false;
@@ -334,7 +376,7 @@ function texturaLetrero() {
   g.fillStyle = colorMarca("--marca-cafe-madera"); g.fillRect(0, 0, 512, 320);
   g.strokeStyle = colorMarca("--marca-verde-profundo"); g.lineWidth = 18; g.strokeRect(9, 9, 494, 302);
   g.fillStyle = colorMarca("--marca-marfil"); g.textAlign = "center";
-  g.font = "64px 'Lilita One', sans-serif"; g.fillText("Pool Cocom", 256, 140);
+  g.font = "64px 'Lilita One', sans-serif"; g.fillText(ESCENA.textoLetrero?.titulo || "Pool Cocom", 256, 140);
   g.font = "bold 34px 'Nunito Sans', sans-serif"; g.fillText("Toca para leer", 256, 220);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
 }
@@ -363,16 +405,21 @@ async function textura(url, { datos = false } = {}) {
   return t;
 }
 /* Modelos de profundidad: se cargan una vez y se guardan */
+const poligonosActivos = () => { try { return poligonos; } catch (e) { return false; } };
 const modelos = {}; let modeloActivo = null, nombreModelo = "small";
 async function cargarModelo(nombre) {
   if (!modelos[nombre]) {
     const g = await new GLTFLoader().loadAsync(ESCENA.modelos[nombre]);
-    let malla = null;
-    g.scene.traverse((o) => { if (o.isMesh) { o.material = materialModelo; o.frustumCulled = false; o.geometry.computeBoundsTree(); malla = o; } });
-    modelos[nombre] = { raiz: g.scene, malla };
+    g.scene.traverse((o) => { if (o.isMesh) { o.material = materialModelo; o.frustumCulled = false; o.geometry.computeBoundsTree(); } });
+    if (ESCENA.pisoExtendido) {   /* piso continuo a la altura calibrada: completa lo que tapa la foto */
+      const piso = new THREE.Mesh(new THREE.CircleGeometry(ESCENA.pisoExtendido, 72).rotateX(-Math.PI / 2).translate(0, -0.03, 0), materialModelo);
+      piso.geometry.computeBoundsTree(); g.scene.add(piso);
+    }
+    modelos[nombre] = { raiz: g.scene, malla: g.scene };
   }
   mallaProfundidad.clear(); mallaProfundidad.add(modelos[nombre].raiz); mallaProfundidad.updateMatrixWorld(true);
   modeloActivo = modelos[nombre].malla; nombreModelo = nombre;
+  if (poligonosActivos()) ponerPoligonos(true);
   document.querySelectorAll("[data-modelo]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.modelo === nombre)));
   asentarToh();
   const sl = suelo(letrero.position.x, letrero.position.z, 5); if (sl) letrero.position.y = sl.y;
@@ -493,10 +540,11 @@ function cantarPajaros(t) {
 const rayo = new THREE.Raycaster(); rayo.firstHitOnly = true;
 const ABAJO = new THREE.Vector3(0, -1, 0);
 const FISICA = { escalon: 0.45, pendiente: 0.55, radio: 0.3, gravedad: 20, salto: 6.8, velocidad: 2.6 };
-const estado = { vy: 0, enSuelo: true, seguro: new THREE.Vector3() };
+const estado = { vy: 0, enSuelo: true, seguro: new THREE.Vector3(), nadando: false };   /* nadando: mapas bajo el agua */
+const NADO = { vertical: 2.2, frenado: 3.5, flotacion: 0.15 };
 let alturaObjetivo = 0;   /* se conserva por compatibilidad con otros modos */
 function usarModelo() { return modo === "profundidad" && modeloActivo; }
-function normalMundo(h) { return h.face.normal.clone().transformDirection(h.object.matrixWorld); }
+function normalMundo(h) { return h.face ? h.face.normal.clone().transformDirection(h.object.matrixWorld) : new THREE.Vector3(0, 1, 0); }
 function suelo(x, z, desdeY) {
   if (!usarModelo()) return { y: 0, plano: 1 };
   rayo.set(new THREE.Vector3(x, desdeY, z), ABAJO); rayo.far = 80;
@@ -505,11 +553,12 @@ function suelo(x, z, desdeY) {
 }
 function puntoInicio() { return new THREE.Vector3(ESCENA.inicioToh.x, 0, ESCENA.inicioToh.z); }
 function asentarToh() {
+  if (estado.nadando) { estado.vy = 0; estado.seguro.copy(toh.position); return; }
   const s = suelo(toh.position.x, toh.position.z, toh.position.y + 3) || suelo(toh.position.x, toh.position.z, 30);
   if (s) { toh.position.y = s.y; estado.vy = 0; estado.enSuelo = true; estado.seguro.copy(toh.position); }
 }
 function regresarToh(mensaje) {
-  toh.position.copy(puntoInicio()); toh.position.y = 3; estado.vy = 0; destino = null;
+  toh.position.copy(puntoInicio()); toh.position.y = estado.nadando ? 0.5 : 3; estado.vy = 0; destino = null;
   asentarToh(); if (mensaje) decir(mensaje, 3000);
 }
 /* Paredes: rayos horizontales a dos alturas; empujan a Toh fuera de cualquier cara cercana */
@@ -538,6 +587,7 @@ function bloqueaPared(desde, delta) {
 function puedePasar(desde, delta) {
   const c = desde.clone().add(delta);
   if (!usarModelo()) return Math.hypot(c.x, c.z) <= ESCENA.limiteCaminar[modo];
+  if (estado.nadando) return !bloqueaPared(desde, delta);   /* nadando solo importan las paredes */
   if (bloqueaPared(desde, delta)) return false;
   const s = suelo(c.x, c.z, desde.y + FISICA.escalon + 0.05);
   if (!s) return true;                                   /* nada abajo: puede caer (y si sale del mapa, regresa) */
@@ -552,8 +602,26 @@ function mover(delta) {
   }
   return false;
 }
-function saltar() { if (estado.enSuelo) { estado.vy = FISICA.salto; estado.enSuelo = false; } }
+function saltar() { if (estado.nadando) { estado.vy = NADO.vertical; return; } if (estado.enSuelo) { estado.vy = FISICA.salto; estado.enSuelo = false; } }
+let bajarBoton = false;
+function nadar(dt) {
+  const subir = teclas.has(" "), bajar = teclas.has("shift") || teclas.has("c") || bajarBoton;
+  if (subir) estado.vy = NADO.vertical; else if (bajar) estado.vy = -NADO.vertical;
+  else estado.vy += (NADO.flotacion - estado.vy) * Math.min(1, dt * NADO.frenado);   /* flota suave */
+  empujarFueraDeParedes();
+  let y = toh.position.y + estado.vy * dt;
+  if (usarModelo()) {
+    const piso = suelo(toh.position.x, toh.position.z, toh.position.y + 0.3);
+    if (piso && y < piso.y) { y = piso.y; estado.vy = Math.max(0, estado.vy); }
+    rayo.set(new THREE.Vector3(toh.position.x, toh.position.y + 0.6, toh.position.z), new THREE.Vector3(0, 1, 0)); rayo.far = 0.7;
+    const techo = rayo.intersectObject(modeloActivo, true)[0];
+    if (techo && estado.vy > 0) { y = Math.min(y, toh.position.y); estado.vy = 0; }
+  }
+  toh.position.y = y; estado.enSuelo = false;
+  if (Math.abs(toh.position.y) > 40 || Math.hypot(toh.position.x, toh.position.z) > 60) regresarToh("¡Uy! Me alejé demasiado. Regreso al inicio.");
+}
 function fisica(dt) {
+  if (estado.nadando) return nadar(dt);
   empujarFueraDeParedes();
   estado.vy -= FISICA.gravedad * dt;
   let y = toh.position.y + estado.vy * dt;
@@ -603,7 +671,7 @@ const teclas = new Set();
 const dialogo = document.getElementById("dialogo");
 addEventListener("keydown", (e) => { if (dialogo.open || !document.getElementById("inicio").hidden) return;
   teclas.add(e.key.toLowerCase()); if (e.key.toLowerCase() === "e" && cerca) dialogo.showModal();
-  if (e.code === "Space") { e.preventDefault(); saltar(); }
+  if (e.code === "Space") { e.preventDefault(); if (!estado.nadando) saltar(); }
   if (e.key.toLowerCase() === "r") regresarToh("De vuelta al inicio."); });
 addEventListener("keyup", (e) => teclas.delete(e.key.toLowerCase()));
 let arrastre = null, destino = null;
@@ -625,6 +693,22 @@ lienzo.addEventListener("pointerup", (e) => {
   arrastre = null; });
 lienzo.addEventListener("wheel", (e) => { orbita.distancia = THREE.MathUtils.clamp(orbita.distancia + e.deltaY * 0.004, 1.8, 8); }, { passive: true });
 document.getElementById("leer").addEventListener("click", () => dialogo.showModal());
+/* Ver polígonos: malla gris con aristas (para revisar la geometría) */
+const materialGris = new THREE.MeshLambertMaterial({ color: 0x9aa3a6, flatShading: true, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 });
+const materialAristas = new THREE.LineBasicMaterial({ color: 0x1d2b2e, transparent: true, opacity: 0.55 });
+let poligonos = false;
+function ponerPoligonos(on) {
+  poligonos = on;
+  mallaProfundidad.traverse((o) => {
+    if (!o.isMesh) return;
+    if (!o.userData.original) o.userData.original = o.material;
+    o.material = on ? materialGris : o.userData.original;
+    if (on && !o.userData.aristas) { o.userData.aristas = new THREE.LineSegments(new THREE.WireframeGeometry(o.geometry), materialAristas); o.userData.aristas.raycast = () => {}; /* las aristas no cuentan para colisiones */ o.add(o.userData.aristas); }
+    if (o.userData.aristas) o.userData.aristas.visible = on;
+  });
+  document.getElementById("poligonos").setAttribute("aria-pressed", String(on));
+}
+document.getElementById("poligonos").addEventListener("click", () => ponerPoligonos(!poligonos));
 document.querySelectorAll("[data-toh]").forEach((b) => b.addEventListener("click", () => ponerEstiloToh(b.dataset.toh)));
 document.getElementById("regresar").addEventListener("click", () => regresarToh("De vuelta al inicio."));
 document.getElementById("saltar").addEventListener("click", () => saltar());
@@ -671,12 +755,27 @@ botonEntrar.addEventListener("click", () => {
   decir("¡Hola! Soy Toh. ¿Escuchas la cascada? Camina hacia ella.", 4500);
 });
 if (URL_PARAMS.has("sininicio")) { document.getElementById("inicio").hidden = true; }
+if (URL_PARAMS.has("poligonos")) setTimeout(() => ponerPoligonos(true), 0);
 if (URL_PARAMS.get("toh")) { const [x, z, ang] = URL_PARAMS.get("toh").split(",").map(Number); ESCENA.inicioToh.x = x; ESCENA.inicioToh.z = z; toh.position.set(x, 0, z); if (!isNaN(ang)) orbita.angulo = ang; }
 const selectorMapa = document.getElementById("selector-mapa");
 selectorMapa.value = MAPA;
 selectorMapa.addEventListener("change", () => { const q = new URLSearchParams(location.search); q.set("mapa", selectorMapa.value); location.search = q.toString(); });
 /* los mapas con fotos de terceros solo existen en la copia local */
 if (!/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) selectorMapa.querySelectorAll("[data-local]").forEach((o) => o.remove());
+if (!mapa3D && ESCENA.credito) document.getElementById("credito").textContent = ESCENA.credito;
+if (ESCENA.textoLetrero) {
+  const tl = ESCENA.textoLetrero, dlg = document.getElementById("dialogo");
+  dlg.querySelector("h2").textContent = tl.titulo; dlg.querySelector("p").textContent = tl.parrafo;
+  dlg.querySelector("ul").innerHTML = tl.puntos.map((x) => `<li>${x}</li>`).join("");
+}
+if (ESCENA.agua && !mapa3D) {   /* mapa bajo el agua: nadar, snorkel y burbujas */
+  estado.nadando = true; burbujas.visible = true; toh3d.ponerSnorkel(true); ponerEstiloToh("3d");
+  document.getElementById("saltar").textContent = "⤒ Subir";
+  const bajar = document.createElement("button"); bajar.type = "button"; bajar.textContent = "⤓ Bajar";
+  bajar.addEventListener("pointerdown", () => { bajarBoton = true; }); ["pointerup", "pointerleave"].forEach((ev) => bajar.addEventListener(ev, () => { bajarBoton = false; }));
+  document.getElementById("saltar").after(bajar);
+  document.querySelector(".ayuda").insertAdjacentHTML("afterbegin", "<span><kbd>Espacio</kbd> subir · <kbd>Shift</kbd> o <kbd>C</kbd> bajar</span>");
+}
 if (mapa3D) { document.getElementById("credito").textContent = "Mapa 100% 3D generado por código: geometría y colisiones exactas. Sonidos provisionales generados en el navegador.";
   document.getElementById("modos-foto").hidden = true; document.querySelectorAll("[data-modelo]").forEach((b) => b.parentElement.hidden = true); }
 
@@ -702,7 +801,8 @@ function bucle() {
     if (!mover(mov)) destino = null;
     tQuieto = t;
   }
-  toh3d.actualizar(t, dt, caminando ? mov : null, !estado.enSuelo, animar);
+  toh3d.actualizar(t, dt, caminando ? mov : null, !estado.enSuelo, animar, estado.nadando);
+  if (estado.nadando && animar) moverBurbujas(dt, t);
   if (estiloToh === "2d") {
     if (!caminando && t - tQuieto > 2.5) ponerTextura("saludo");
     else { const v = vista2D(); ponerTextura(v.nombre, v.voltear); }
