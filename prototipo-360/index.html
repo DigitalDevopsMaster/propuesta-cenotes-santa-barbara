@@ -364,11 +364,19 @@ const texToh = {};
 const spriteToh = new THREE.Sprite(new THREE.SpriteMaterial({ transparent: true, alphaTest: 0.4 }));   /* lo transparente no tapa lo de atrás */
 spriteToh.center.set(0.5, 0); toh.add(spriteToh);
 let espejo = 1;
+/* Los sprites de Three.js ignoran la escala negativa (el shader usa su longitud), así que el espejo
+   se hace con una copia de la textura invertida en horizontal. */
+const texturasEspejo = new Map();
 function ponerTextura(nombre, voltear = 1) {
-  const t = texToh[nombre] || texToh.frente; if (!t) return;
+  const base = texToh[nombre] || texToh.frente; if (!base) return;
+  let t = base;
+  if (voltear < 0) {
+    t = texturasEspejo.get(base);
+    if (!t) { t = base.clone(); t.repeat.x = -1; t.offset.x = 1; t.needsUpdate = true; texturasEspejo.set(base, t); }
+  }
   if (spriteToh.material.map !== t) { spriteToh.material.map = t; spriteToh.material.needsUpdate = true; }
   const alto = 1.1; espejo = voltear;
-  spriteToh.scale.set(alto * t.image.width / t.image.height * voltear, alto, 1);
+  spriteToh.scale.set(alto * t.image.width / t.image.height, alto, 1);
 }
 /* Burbujas (solo bajo el agua) */
 const NB = 40, posBurbujas = new Float32Array(NB * 3), vidaBurbujas = new Float32Array(NB);
@@ -408,7 +416,7 @@ function vista2D() {
   const c = new THREE.Vector3(toh.position.x - camara.position.x, 0, toh.position.z - camara.position.z).normalize();
   const angulo = Math.acos(THREE.MathUtils.clamp(f.dot(c), -1, 1));          /* 0 = de espaldas a la cámara, π = de frente */
   const derechaPantalla = new THREE.Vector3(-c.z, 0, c.x);
-  const voltear = f.dot(derechaPantalla) > 0 ? 1 : -1;                         /* signo corregido tras probarlo: al caminar a la derecha el sprite salía mirando a la izquierda */
+  const voltear = f.dot(derechaPantalla) > 0 ? -1 : 1;                         /* las vistas miran a la izquierda: espejo si mira a la derecha */
   const nombre = angulo < Math.PI / 3 ? "espalda" : angulo < (2 * Math.PI) / 3 ? "lado" : "frente";
   return { nombre, voltear };
 }
