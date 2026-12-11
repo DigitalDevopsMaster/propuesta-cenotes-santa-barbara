@@ -111,8 +111,11 @@
       <select id="selector-mapa">
         <option value="gruta">Gruta con cascada (foto 360)</option>
         <option value="inventado">Cenote inventado (3D)</option>
+        <option value="xooch" data-local>Cenote Xooch' (3D, solo local)</option>
         <option value="hotel" data-local>Hotel (foto 360, solo local)</option>
         <option value="pit" data-local>Pit Cenote (foto 360, solo local)</option>
+        <option value="yolocalco" data-local>Hotel de 3 cuartos (solo local)</option>
+        <option value="habitacion" data-local>Habitación como caja (solo local)</option>
       </select>
     </label>
     <div class="modos" id="modos-foto" role="group" aria-label="Técnica de la escena">
@@ -168,7 +171,7 @@
 <script>
 /* ?depurar: copia errores y advertencias a la página (para pruebas automáticas) */
 if (/[?&]depurar/.test(location.search)) {
-  const salida = []; const guardar = (tipo) => (...a) => { salida.push(tipo + ": " + a.map(String).join(" ").slice(0, 600));
+  const salida = []; const guardar = (tipo) => (...a) => { salida.push(tipo + ": " + a.map(String).join(" ").slice(0, 4000));
     document.documentElement.dataset.errores = salida.length; const pre = document.getElementById("depurar") || Object.assign(document.body.appendChild(document.createElement("pre")), { id: "depurar" }); pre.textContent = salida.join("\n"); };
   console.error = guardar("ERROR"); console.warn = guardar("WARN");
   addEventListener("error", (e) => guardar("EXCEPCION")(e.message));
@@ -185,6 +188,7 @@ THREE.BufferGeometry.prototype.computeBoundsTree = computeBoundsTree;   /* rayca
 THREE.Mesh.prototype.raycast = acceleratedRaycast;
 import { crearToh3D, crearTohHibrido } from "./toh3d.js";
 import { crearMapaInventado } from "./mapa-inventado.js";
+import { crearMapaXooch } from "./mapa-xooch.js";
 
 /* ================= Configuración de la escena =================
    En el producto esto vendrá de un archivo por escena (JSON). */
@@ -199,6 +203,16 @@ const MAPAS = {
     letrero: { x: -3.2, z: -4.4 }, inicioToh: { x: -1.6, z: -1.2 }, anguloInicial: 0.94,
     credito: "Foto 360 de prueba: “Blue Grotto”, Greg Zaal · Poly Haven (CC0). Profundidad: Depth Anything V2. Cascada animada y sonidos provisionales.",
   },
+  habitacion: {
+    /* Cuarto como caja (herramientas/cuarto_caja.py): piso, 4 paredes y techo; la foto se proyecta desde el centro.
+       Foto con piso y techo faltantes ya rellenados. Se edita en el modelador. */
+    panorama: "local/yolocalco/habitacion-relleno.jpg",
+    modelos: { small: "local/yolocalco/habitacion-caja.glb", large: "local/yolocalco/habitacion-caja.glb" },
+    cascada: SIN_CASCADA, arroyo: { u: 0.5, v: 0.5, distancia: 3 },
+    letrero: { x: 1.2, z: -1.6 }, inicioToh: { x: 0.4, z: -0.9 }, anguloInicial: 0, interior: true,
+    textoLetrero: { titulo: "Habitación", parrafo: "El cuarto armado como caja: cada pared recibe su vista de la foto 360.", puntos: ["Medidas sacadas de donde termina el piso", "Techo a 2.6 m, se ajusta en el modelador", "Para la puerta: borra esas caras con Shift+Supr"] },
+    credito: "PRUEBA LOCAL. Foto 360: recorrido del hotel Yolocalco de digital-editorial (derechos de terceros, no publicar).",
+  },
   hotel: {
     panorama: "local/hotel/panorama.jpg",
     modelos: { small: "local/hotel/escena-small.glb", large: "local/hotel/escena-large.glb" },
@@ -206,6 +220,29 @@ const MAPAS = {
     letrero: { x: 2.2, z: -2.6 }, inicioToh: { x: 0.6, z: -1.2 }, anguloInicial: 0, pisoExtendido: 30,
     textoLetrero: { titulo: "Alberca", parrafo: "Escena de prueba del hotel: la malla se calculó desde una sola foto 360. Activa “Ver polígonos” para ver la geometría.", puntos: ["Piso completado bajo jardineras y muros", "Lo oculto en la foto no se puede reconstruir", "Lo lejano queda en el skybox"] },
     credito: "PRUEBA LOCAL. Foto 360: recorrido Hotel Elegance Blue de digital-editorial (derechos de terceros, no publicar). Piso completado debajo de lo que tapa la foto.",
+  },
+  yolocalco: {
+    /* Tres cuartos. "ath" = dirección de la puerta en la foto (krpano); "pared" = distancia estimada a la pared de esa puerta */
+    cuartos: [
+      { id: "habitacion", nombre: "Habitación", panorama: "local/yolocalco/habitacion.jpg", techo: 2.7, banda: [56.8, -58.5], limpio: { piso: -146.5, techo: -26.3 },
+        modelos: { small: "local/yolocalco/habitacion-small.glb", large: "local/yolocalco/habitacion-large.glb" },
+        puertas: [{ a: "pasillo", ath: 13.37, pared: 9.0 }] },
+      { id: "pasillo", nombre: "Pasillo", panorama: "local/yolocalco/pasillo.jpg", techo: 2.6, banda: [26.5, -35.2], limpio: { piso: 103.4, techo: -45.4 },
+        modelos: { small: "local/yolocalco/pasillo-small.glb", large: "local/yolocalco/pasillo-large.glb" },
+        puertas: [{ a: "habitacion", ath: 69.38, pared: 5.3 }, { a: "restaurante", ath: -124.69, pared: 6.0 }] },
+      { id: "restaurante", nombre: "Restaurante", panorama: "local/yolocalco/restaurante.jpg", techo: 2.7,
+        modelos: { small: "local/yolocalco/restaurante-small.glb", large: "local/yolocalco/restaurante-large.glb" },
+        puertas: [{ a: "pasillo", ath: 165.44, pared: 2.8 }] },
+    ],
+    cascada: SIN_CASCADA, arroyo: { u: 0.5, v: 0.5, distancia: 3 },
+    letrero: { x: 1.2, z: -1.6 }, inicioToh: { x: 0.4, z: -0.9 }, anguloInicial: 0,
+    textoLetrero: { titulo: "Hotel", parrafo: "Tres fotos 360 unidas: habitación, pasillo y restaurante.", puntos: ["Portales: cada cuarto por separado; pasa por la puerta marcada", "Mundo continuo: los tres cuartos colocados juntos", "Piso y techo completados donde la foto no llega"] },
+    credito: "PRUEBA LOCAL. Fotos 360: recorrido del hotel Yolocalco de digital-editorial (derechos de terceros, no publicar).",
+  },
+  xooch: {
+    panorama: "assets/panorama-prueba.jpg", modelos: { small: "assets/escena-prueba.glb", large: "assets/escena-prueba-large.glb" },
+    cascada: SIN_CASCADA, arroyo: { u: 0.5, v: 0.5, distancia: 3 }, letrero: { x: 0, z: 0 }, inicioToh: { x: 0, z: 0 }, anguloInicial: 0,
+    textoLetrero: { titulo: "Xooch'", parrafo: "Cenote Xooch' armado a partir de las fotos: bóveda con ojo, árbol con raíces hasta el agua y escalera por el arco de piedra.", puntos: ["Baja por la escalera y cruza el arco", "En el agua Toh flota; vuelve a la plataforma por el frente", "Medidas aproximadas, se afinan en una visita"] },
   },
   pit: {
     panorama: "local/pit/panorama.jpg",
@@ -371,7 +408,7 @@ function vista2D() {
   const c = new THREE.Vector3(toh.position.x - camara.position.x, 0, toh.position.z - camara.position.z).normalize();
   const angulo = Math.acos(THREE.MathUtils.clamp(f.dot(c), -1, 1));          /* 0 = de espaldas a la cámara, π = de frente */
   const derechaPantalla = new THREE.Vector3(-c.z, 0, c.x);
-  const voltear = f.dot(derechaPantalla) > 0 ? -1 : 1;                         /* las vistas miran a la izquierda: espejo si mira a la derecha */
+  const voltear = f.dot(derechaPantalla) > 0 ? 1 : -1;                         /* signo corregido tras probarlo: al caminar a la derecha el sprite salía mirando a la izquierda */
   const nombre = angulo < Math.PI / 3 ? "espalda" : angulo < (2 * Math.PI) / 3 ? "lado" : "frente";
   return { nombre, voltear };
 }
@@ -430,7 +467,7 @@ async function cargarModelo(nombre) {
   if (poligonosActivos()) ponerPoligonos(true);
   document.querySelectorAll("[data-modelo]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.modelo === nombre)));
   asentarToh();
-  const sl = suelo(letrero.position.x, letrero.position.z, 5); if (sl) letrero.position.y = sl.y;
+  const sl = suelo(letrero.position.x, letrero.position.z, ESCENA.interior ? 1.4 : 5); if (sl) letrero.position.y = sl.y;
 }
 
 /* Mipmaps generados aquí (versiones reducidas listas): evita gl.generateMipmap, que falla en algunas GPU */
@@ -443,18 +480,135 @@ async function mipmapsDe(bmp) {
   return niveles;
 }
 let mapa3D = null;
-if (MAPA === "inventado") {
-  mapa3D = crearMapaInventado(THREE);
+if (MAPA === "inventado" || MAPA === "xooch") {
+  mapa3D = MAPA === "xooch" ? crearMapaXooch(THREE) : crearMapaInventado(THREE);
   Object.assign(ESCENA.inicioToh, mapa3D.inicio); ESCENA.anguloInicial = mapa3D.anguloInicial;
   toh.position.set(mapa3D.inicio.x, 0, mapa3D.inicio.z);
-  letrero.position.set(mapa3D.letrero.x, 0, mapa3D.letrero.z); letrero.lookAt(0, -5.5, 0);
+  letrero.position.set(mapa3D.letrero.x, 0, mapa3D.letrero.z); letrero.lookAt(...(mapa3D.letrero.mirar || [0, -5.5, 0]));
   escena.add(mapa3D.cielo);
 }
-const cargas = mapa3D ? [Promise.resolve().then(() => {
+/* ================= Varios cuartos: portales o mundo continuo ================= */
+const UNION = URL_PARAMS.get("union") === "mundo" ? "mundo" : "portales";
+const CUARTO_ACTUAL = URL_PARAMS.get("cuarto") || ESCENA.cuartos?.[0].id, DESDE = URL_PARAMS.get("desde");
+let voronoi = false, portales = [];
+const centrosVoronoi = [];
+const dirAth = (rad) => new THREE.Vector3(Math.sin(rad), 0, -Math.cos(rad));
+function poseCuartos() {   /* giro y posición de cada cuarto, a partir de las puertas de ida y vuelta */
+  const C = ESCENA.cuartos, pose = { [C[0].id]: { giro: 0, pos: new THREE.Vector3() } }, cola = [C[0].id];
+  while (cola.length) {
+    const id = cola.shift(), c = C.find((x) => x.id === id);
+    for (const p of c.puertas) {
+      if (pose[p.a]) continue;
+      const d = C.find((x) => x.id === p.a), vuelta = d.puertas.find((q) => q.a === id);
+      const gA = THREE.MathUtils.degToRad(p.ath) + pose[id].giro;
+      pose[p.a] = { giro: gA - THREE.MathUtils.degToRad(vuelta.ath) - Math.PI, pos: pose[id].pos.clone().addScaledVector(dirAth(gA), p.pared + vuelta.pared) };
+      cola.push(p.a);
+    }
+  }
+  return pose;
+}
+const haciaAth = (g = 0) => new THREE.Vector2(Math.sin(THREE.MathUtils.degToRad(g)), -Math.cos(THREE.MathUtils.degToRad(g)));
+function materialCuarto(tex, centro, giro, indice, banda, limpio = {}) {
+  return new THREE.ShaderMaterial({
+    uniforms: { ...uniformsComunes, panorama: { value: tex }, centro: { value: centro }, giro: { value: giro },
+      cascada: { value: new THREE.Vector4(2, 2, 3, 3) }, centros: { value: centrosVoronoi }, nCentros: { value: voronoi ? 4 : 0 },
+      propio: { value: indice }, relleno: { value: new THREE.Color(0xd9ccb6) },
+      despejePiso: { value: haciaAth(limpio.piso) }, despejeTecho: { value: haciaAth(limpio.techo) },
+      banda: { value: new THREE.Vector2(...(banda || [89, -89]).map((g, i) => THREE.MathUtils.degToRad(g + (i ? 3 : -3)))) } },
+    side: THREE.DoubleSide,
+    vertexShader: `varying vec3 vMundo; void main(){ vec4 m = modelMatrix * vec4(position,1.0); vMundo = m.xyz; gl_Position = projectionMatrix * viewMatrix * m; }`,
+    fragmentShader: GLSL_COMUN + GLSL_MUESTREO + `uniform vec3 centro; uniform float giro; uniform vec3 centros[4]; uniform int nCentros; uniform int propio; uniform vec3 relleno; uniform vec2 banda; uniform vec2 despejePiso; uniform vec2 despejeTecho; varying vec3 vMundo;
+      void main(){
+        /* Voronoi: cada cuarto solo se dibuja donde su punto de captura es el más cercano */
+        float dPropio = length(vMundo.xz - centro.xz);
+        for (int i = 0; i < 4; i++) { if (i >= nCentros) break; if (i != propio && length(vMundo.xz - centros[i].xz) + 0.15 < dPropio) discard; }
+        vec3 d = vMundo - centro; float cg = cos(giro), sg = sin(giro);
+        d = vec3(d.x * cg + d.z * sg, d.y, -d.x * sg + d.z * cg);   /* al marco de la foto */
+        /* Zona sin foto (piso o techo): se copia un parche de piso/techo de la misma foto, desplazado hacia
+           la puerta (zona normalmente despejada). Conserva la textura real (losetas, madera) sin estirarla. */
+        float hz = length(d.xz);
+        if (d.y < 0.0 && atan(-d.y, hz) > -banda.y) { float r0 = -d.y / tan(-banda.y); d.xz += despejePiso * r0 * 2.3; }
+        else if (d.y > 0.0 && atan(d.y, hz) > banda.x) { float r0 = d.y / tan(banda.x); d.xz += despejeTecho * r0 * 2.3; }
+        vec4 c = muestrear(d);
+        if (dot(c.rgb, vec3(1.0)) < 0.004) c.rgb = relleno;
+        if (dot(c.rgb, vec3(1.0)) < 0.004) c.rgb = relleno;
+        gl_FragColor = c;
+        #include <colorspace_fragment>
+      }`,
+  });
+}
+async function cargarPanorama(url) {
+  const t = await textura(url);
+  t.colorSpace = THREE.NoColorSpace; t.wrapS = THREE.RepeatWrapping; t.generateMipmaps = false;
+  t.mipmaps = await mipmapsDe(t.image); t.minFilter = THREE.LinearMipmapLinearFilter; t.anisotropy = renderer.capabilities.getMaxAnisotropy(); t.needsUpdate = true;
+  return t;
+}
+async function cargarCuartos() {
+  const pose = poseCuartos(), mundo = UNION === "mundo";
+  const lista = mundo ? ESCENA.cuartos : [ESCENA.cuartos.find((c) => c.id === CUARTO_ACTUAL) || ESCENA.cuartos[0]];
+  voronoi = mundo && lista.length > 1;
+  lista.forEach((c, i) => { c.pose = mundo ? pose[c.id] : { giro: 0, pos: new THREE.Vector3() }; centrosVoronoi[i] = c.pose.pos.clone().setY(ESCENA.alturaCamara); });
+  while (centrosVoronoi.length < 4) centrosVoronoi.push(new THREE.Vector3(1e5, 0, 1e5));
+  const raiz = new THREE.Group(), nombre = URL_PARAMS.get("modelo") === "large" ? "large" : "small";
+  await Promise.all(lista.map(async (c, i) => {
+    const foto = URL_PARAMS.has("fotochica") ? c.panorama.replace(/([^/]+)$/, "chica/$1") : c.panorama;   /* pruebas sin GPU */
+    const [tex, g] = await Promise.all([cargarPanorama(foto), new GLTFLoader().loadAsync(c.modelos[nombre])]);
+    const grupo = new THREE.Group(); grupo.position.copy(c.pose.pos); grupo.rotation.y = -c.pose.giro;
+    const centro = centrosVoronoi[i], mat = materialCuarto(tex, centro, c.pose.giro, i, c.banda, c.limpio);
+    g.scene.traverse((o) => { if (o.isMesh) { o.material = mat; o.frustumCulled = false; o.geometry.computeBoundsTree(); } });
+    grupo.add(g.scene);
+    const radio = 9;   /* piso y techo de relleno para lo que la foto no cubre */
+    const piso = new THREE.Mesh(new THREE.CircleGeometry(radio, 48).rotateX(-Math.PI / 2).translate(0, -0.03, 0), mat);
+    const techo = new THREE.Mesh(new THREE.CircleGeometry(radio, 48).rotateX(Math.PI / 2).translate(0, c.techo || 2.7, 0), mat);
+    for (const m of [piso, techo]) { m.geometry.computeBoundsTree(); m.frustumCulled = false; grupo.add(m); }
+    techo.raycast = () => {};   /* el techo de relleno solo se ve; no debe servir de piso */
+    grupo.traverse((o) => { if (o.isMesh) o.userData.centroMundo = centro; });
+    raiz.add(grupo);
+  }));
+  mallaProfundidad.clear(); mallaProfundidad.add(raiz); mallaProfundidad.updateMatrixWorld(true);
+  modeloActivo = raiz;
+  colocarTohEnCuartos(lista); if (!mundo) crearPortales(lista[0]);
+  cargadas += Math.max(0, 2 - lista.length);
+}
+function colocarTohEnCuartos(lista) {
+  const actual = lista[0], llegada = DESDE && actual.puertas.find((p) => p.a === DESDE);
+  if (llegada && UNION === "portales") {   /* aparece junto a la puerta por la que entró, mirando hacia dentro */
+    const th = THREE.MathUtils.degToRad(llegada.ath), d = dirAth(th).multiplyScalar(Math.max(0.8, Math.min(llegada.pared - 1.3, 3)));
+    toh.position.set(d.x, 0.6, d.z); orbita.angulo = Math.PI - th;
+    ESCENA.inicioToh.x = d.x; ESCENA.inicioToh.z = d.z;
+  }
+  toh.position.y = 0.6; asentarToh();
+  const sl = suelo(letrero.position.x, letrero.position.z, 2); if (sl) letrero.position.y = sl.y;
+}
+function crearPortales(cuarto) {   /* aro en cada puerta: al cruzarlo se pasa al cuarto de al lado */
+  for (const p of cuarto.puertas) {
+    const th = THREE.MathUtils.degToRad(p.ath), pos = dirAth(th).multiplyScalar(Math.max(1.2, Math.min(p.pared - 0.5, 4.5)));
+    const aro = new THREE.Mesh(new THREE.TorusGeometry(0.55, 0.06, 8, 32), new THREE.MeshBasicMaterial({ color: new THREE.Color(colorMarca("--marca-naranja-toh")) }));
+    aro.position.set(pos.x, 0.9, pos.z); aro.rotation.y = -th; escena.add(aro);
+    const destino = ESCENA.cuartos.find((c) => c.id === p.a);
+    portales.push({ aro, a: p.a, nombre: destino?.nombre || p.a });
+  }
+}
+let viajando = false;
+function revisarPortales(t) {
+  for (const pt of portales) {
+    pt.aro.rotation.z = t * 0.8; pt.aro.scale.setScalar(1 + Math.sin(t * 3) * 0.05);
+    const d = Math.hypot(toh.position.x - pt.aro.position.x, toh.position.z - pt.aro.position.z);
+    if (d < 0.75 && !viajando) {
+      viajando = true; decir(`Vamos al ${pt.nombre.toLowerCase()}…`, 1500);
+      const q = new URLSearchParams(location.search); q.set("cuarto", pt.a); q.set("desde", CUARTO_ACTUAL); q.set("sininicio", ""); q.set("tohestilo", estiloToh);
+      setTimeout(() => { location.search = q.toString(); }, 450);
+    }
+  }
+}
+const cargas = ESCENA.cuartos ? [cargarCuartos()] : mapa3D ? [Promise.resolve().then(() => {
   mapa3D.colision.traverse((o) => { if (o.isMesh) o.geometry.computeBoundsTree(); });
   mallaProfundidad.clear(); mallaProfundidad.add(mapa3D.grupo); mallaProfundidad.updateMatrixWorld(true);
-  modeloActivo = mapa3D.colision; asentarToh();
-  const sl = suelo(letrero.position.x, letrero.position.z, 2); if (sl) letrero.position.y = sl.y;
+  modeloActivo = mapa3D.colision;
+  toh.position.set(ESCENA.inicioToh.x, 0, ESCENA.inicioToh.z);   /* mientras cargaba, el límite sin modelo pudo moverlo */
+  asentarToh();
+  const sl = suelo(letrero.position.x, letrero.position.z, mapa3D.letrero.buscarDesde ?? 2); if (sl) letrero.position.y = sl.y;
+  if (mapa3D.letrero.mirar) letrero.lookAt(mapa3D.letrero.mirar[0], letrero.position.y, mapa3D.letrero.mirar[2]);
   cargadas += 2;
 })] : [
   textura(ESCENA.panorama).then(async (t) => {
@@ -546,6 +700,17 @@ function cantarPajaros(t) {
 
 /* ================= Terreno, física y colisiones ================= */
 const rayo = new THREE.Raycaster(); rayo.firstHitOnly = true;
+/* En el mundo continuo, un golpe solo cuenta si cae en la región de su propio cuarto (igual que lo que se dibuja) */
+function golpeValido(h) {
+  if (!voronoi) return true; const c = h.object.userData.centroMundo; if (!c) return true;
+  const d = Math.hypot(h.point.x - c.x, h.point.z - c.z);
+  return !centrosVoronoi.some((o) => o !== c && Math.hypot(h.point.x - o.x, h.point.z - o.z) + 0.15 < d);
+}
+function primerGolpe(obj, r = rayo) {
+  if (!voronoi) return r.intersectObject(obj, true)[0];
+  const antes = r.firstHitOnly; r.firstHitOnly = false; const hs = r.intersectObject(obj, true); r.firstHitOnly = antes;
+  return hs.find(golpeValido);
+}
 const ABAJO = new THREE.Vector3(0, -1, 0);
 const FISICA = { escalon: 0.45, pendiente: 0.55, radio: 0.3, gravedad: 20, salto: 6.8, velocidad: 2.6 };
 const estado = { vy: 0, enSuelo: true, seguro: new THREE.Vector3(), nadando: false };   /* nadando: mapas bajo el agua */
@@ -559,7 +724,7 @@ function normalMundo(h) { return h.face ? h.face.normal.clone().transformDirecti
 function suelo(x, z, desdeY) {
   if (!usarModelo()) return { y: 0, plano: 1 };
   rayo.set(new THREE.Vector3(x, desdeY, z), ABAJO); rayo.far = 80;
-  const h = rayo.intersectObject(modeloActivo, true)[0];
+  const h = primerGolpe(modeloActivo);
   if (!h) return null;
   const c = claseDe(h);
   return { y: h.point.y, plano: c === "caminable" ? 1 : c === "pared" ? 0 : Math.abs(normalMundo(h).y) };
@@ -567,11 +732,13 @@ function suelo(x, z, desdeY) {
 function puntoInicio() { return new THREE.Vector3(ESCENA.inicioToh.x, 0, ESCENA.inicioToh.z); }
 function asentarToh() {
   if (estado.nadando) { estado.vy = 0; estado.seguro.copy(toh.position); return; }
-  const s = suelo(toh.position.x, toh.position.z, toh.position.y + 3) || suelo(toh.position.x, toh.position.z, 30);
+  /* en interiores se busca el piso desde poco más arriba de Toh, para no caer sobre el techo */
+  const s = ESCENA.interior ? suelo(toh.position.x, toh.position.z, toh.position.y + 1.2) || suelo(toh.position.x, toh.position.z, 1.4)
+    : suelo(toh.position.x, toh.position.z, toh.position.y + 3) || suelo(toh.position.x, toh.position.z, 30);
   if (s) { toh.position.y = s.y; estado.vy = 0; estado.enSuelo = true; estado.seguro.copy(toh.position); }
 }
 function regresarToh(mensaje) {
-  toh.position.copy(puntoInicio()); toh.position.y = estado.nadando ? 0.5 : 3; estado.vy = 0; destino = null;
+  toh.position.copy(puntoInicio()); toh.position.y = estado.nadando || ESCENA.cuartos || ESCENA.interior ? 0.6 : 3; estado.vy = 0; destino = null;
   asentarToh(); if (mensaje) decir(mensaje, 3000);
 }
 /* Paredes: rayos horizontales a dos alturas; empujan a Toh fuera de cualquier cara cercana */
@@ -580,7 +747,7 @@ function empujarFueraDeParedes() {
   if (!usarModelo()) return;
   for (const alto of [0.35, 0.85]) for (const d of DIRS8) {
     rayo.set(new THREE.Vector3(toh.position.x, toh.position.y + alto, toh.position.z), d); rayo.far = FISICA.radio;
-    const h = rayo.intersectObject(modeloActivo, true)[0];
+    const h = primerGolpe(modeloActivo);
     if (h && esPared(h)) {
       const meter = FISICA.radio - h.distance;
       toh.position.x -= d.x * meter; toh.position.z -= d.z * meter;
@@ -592,7 +759,7 @@ function bloqueaPared(desde, delta) {
   const dir = delta.clone().normalize();
   for (const alto of [0.35, 0.85]) {
     rayo.set(new THREE.Vector3(desde.x, desde.y + alto, desde.z), dir); rayo.far = delta.length() + FISICA.radio;
-    const h = rayo.intersectObject(modeloActivo, true)[0];
+    const h = primerGolpe(modeloActivo);
     if (h && esPared(h)) return true;
   }
   return false;
@@ -602,9 +769,10 @@ function puedePasar(desde, delta) {
   if (!usarModelo()) return Math.hypot(c.x, c.z) <= ESCENA.limiteCaminar[modo];
   if (estado.nadando) return !bloqueaPared(desde, delta);   /* nadando solo importan las paredes */
   if (bloqueaPared(desde, delta)) return false;
-  const s = suelo(c.x, c.z, desde.y + FISICA.escalon + 0.05);
+  const escalon = estado.flotando ? 1.15 : FISICA.escalon;   /* desde el agua se puede subir a la plataforma */
+  const s = suelo(c.x, c.z, desde.y + escalon + 0.05);
   if (!s) return true;                                   /* nada abajo: puede caer (y si sale del mapa, regresa) */
-  if (s.y > desde.y + FISICA.escalon) return false;      /* escalón demasiado alto */
+  if (s.y > desde.y + escalon) return false;             /* escalón demasiado alto */
   if (s.y > desde.y + 0.05 && s.plano < FISICA.pendiente) return false;   /* subir una pendiente empinada */
   return true;                                           /* más bajo: camina y si es mucho, cae */
 }
@@ -627,7 +795,7 @@ function nadar(dt) {
     const piso = suelo(toh.position.x, toh.position.z, toh.position.y + 0.3);
     if (piso && y < piso.y) { y = piso.y; estado.vy = Math.max(0, estado.vy); }
     rayo.set(new THREE.Vector3(toh.position.x, toh.position.y + 0.6, toh.position.z), new THREE.Vector3(0, 1, 0)); rayo.far = 0.7;
-    const techo = rayo.intersectObject(modeloActivo, true)[0];
+    const techo = primerGolpe(modeloActivo);
     if (techo && estado.vy > 0) { y = Math.min(y, toh.position.y); estado.vy = 0; }
   }
   toh.position.y = y; estado.enSuelo = false;
@@ -638,18 +806,23 @@ function fisica(dt) {
   empujarFueraDeParedes();
   estado.vy -= FISICA.gravedad * dt;
   let y = toh.position.y + estado.vy * dt;
-  const s = suelo(toh.position.x, toh.position.z, toh.position.y + FISICA.escalon + 0.05);
+  /* flotando se busca piso más arriba: así Toh se sube a la plataforma en vez de pasar nadando por debajo */
+  const s = suelo(toh.position.x, toh.position.z, toh.position.y + (estado.flotando ? 1.2 : FISICA.escalon + 0.05));
   if (s && y <= s.y && estado.vy <= 0) {
     if (s.plano < FISICA.pendiente) {        /* pendiente empinada: resbala hacia abajo */
       y = s.y; estado.vy = 0; estado.enSuelo = false;
       const n = new THREE.Vector3(); rayo.set(new THREE.Vector3(toh.position.x, toh.position.y + 0.3, toh.position.z), ABAJO); rayo.far = 2;
-      const h = rayo.intersectObject(modeloActivo, true)[0];
+      const h = primerGolpe(modeloActivo);
       if (h) { n.copy(normalMundo(h)); if (n.y < 0) n.negate(); toh.position.x += n.x * dt * 2; toh.position.z += n.z * dt * 2; }
     } else { y = s.y; estado.vy = 0; estado.enSuelo = true; }
   } else estado.enSuelo = false;
+  /* mapas con agua abierta: Toh flota en la superficie (la cabeza fuera del agua) */
+  const flotar = mapa3D?.aguaY !== undefined ? mapa3D.aguaY - 0.55 : -Infinity;
+  estado.flotando = y <= flotar;
+  if (estado.flotando) { y = flotar; estado.vy = Math.max(estado.vy, 0); estado.enSuelo = true; }
   toh.position.y = y;
-  if (estado.enSuelo && s && s.plano >= 0.8) estado.seguro.copy(toh.position);
-  if (toh.position.y < -15 || Math.hypot(toh.position.x, toh.position.z) > 60) regresarToh("¡Uy! Me salí del mapa. Regreso al inicio.");
+  if (estado.enSuelo && s && s.plano >= 0.8 && !estado.flotando) estado.seguro.copy(toh.position);
+  if (toh.position.y < -15 || Math.hypot(toh.position.x, toh.position.z) > 80) regresarToh("¡Uy! Me salí del mapa. Regreso al inicio.");
 }
 
 /* ================= Cámara en tercera persona ================= */
@@ -662,13 +835,15 @@ function actualizarCamara() {
   let dist = orbita.distancia;
   if (usarModelo()) {   /* si una roca o pared queda entre Toh y la cámara, la cámara se acerca */
     rayo.set(obj, dir); rayo.far = dist;
-    const h = rayo.intersectObject(modeloActivo, true)[0];
+    const h = primerGolpe(modeloActivo);
     if (h) dist = Math.max(0.5, h.distance - 0.3);
   }
   camara.position.copy(obj).addScaledVector(dir, dist);
   if (usarModelo()) {
-    const s = suelo(camara.position.x, camara.position.z, camara.position.y + 0.6);
+    /* en interiores se busca el piso justo desde la cámara: más arriba estaría el techo */
+    const s = suelo(camara.position.x, camara.position.z, camara.position.y + (ESCENA.interior ? 0.05 : 0.6));
     if (s && camara.position.y < s.y + 0.35) camara.position.y = s.y + 0.35;
+    if (mapa3D?.aguaY !== undefined) camara.position.y = Math.max(camara.position.y, mapa3D.aguaY + 0.3);
   } else {
     camara.position.y = Math.max(0.3, camara.position.y);
     const r = Math.hypot(camara.position.x, camara.position.z); if (r > 11) { camara.position.x *= 11 / r; camara.position.z *= 11 / r; }
@@ -699,7 +874,7 @@ lienzo.addEventListener("pointerup", (e) => {
     puntero.set((e.clientX / innerWidth) * 2 - 1, -(e.clientY / innerHeight) * 2 + 1); ray.setFromCamera(puntero, camara);
     if (ray.intersectObject(tablero).length) dialogo.showModal();
     else {
-      const g = (usarModelo() && ray.intersectObject(modeloActivo, true)[0]) || ray.intersectObject(pisoClic)[0];
+      const g = (usarModelo() && primerGolpe(modeloActivo, ray)) || ray.intersectObject(pisoClic)[0];
       if (g) destino = new THREE.Vector3(g.point.x, 0, g.point.z);
     }
   }
@@ -732,7 +907,7 @@ function decir(texto, ms) { globo.textContent = texto; globo.hidden = false; tGl
 function ponerModo(m) {
   modo = m;
   mallaProfundidad.visible = m === "profundidad"; grupoV1.visible = m === "proyeccion"; esferaFija.visible = m === "esfera";
-  skybox.visible = !mapa3D;
+  skybox.visible = !mapa3D && !ESCENA.cuartos;
   document.querySelectorAll("[data-modo-escena]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.modoEscena === m)));
   const lim = ESCENA.limiteCaminar[m], r = Math.hypot(toh.position.x, toh.position.z);
   if (r > lim) { toh.position.x *= lim / r; toh.position.z *= lim / r; }
@@ -770,6 +945,7 @@ botonEntrar.addEventListener("click", () => {
 if (URL_PARAMS.has("sininicio")) { document.getElementById("inicio").hidden = true; }
 if (URL_PARAMS.has("poligonos")) setTimeout(() => ponerPoligonos(true), 0);
 if (["2d", "3d", "3dh"].includes(URL_PARAMS.get("tohestilo"))) ponerEstiloToh(URL_PARAMS.get("tohestilo"));
+if (URL_PARAMS.get("mirar")) orbita.inclinacion = +URL_PARAMS.get("mirar");   /* pruebas: inclinación inicial de la cámara */
 if (URL_PARAMS.get("toh")) { const [x, z, ang] = URL_PARAMS.get("toh").split(",").map(Number); ESCENA.inicioToh.x = x; ESCENA.inicioToh.z = z; toh.position.set(x, 0, z); if (!isNaN(ang)) orbita.angulo = ang; }
 const selectorMapa = document.getElementById("selector-mapa");
 selectorMapa.value = MAPA;
@@ -790,7 +966,19 @@ if (ESCENA.agua && !mapa3D) {   /* mapa bajo el agua: nadar, snorkel y burbujas 
   document.getElementById("saltar").after(bajar);
   document.querySelector(".ayuda").insertAdjacentHTML("afterbegin", "<span><kbd>Espacio</kbd> subir · <kbd>Shift</kbd> o <kbd>C</kbd> bajar</span>");
 }
-if (mapa3D) { document.getElementById("credito").textContent = "Mapa 100% 3D generado por código: geometría y colisiones exactas. Sonidos provisionales generados en el navegador.";
+if (ESCENA.cuartos) {
+  escena.background = new THREE.Color(colorMarca("--marca-verde-profundo"));
+  document.getElementById("modos-foto").hidden = true;
+  document.querySelectorAll("[data-modelo]").forEach((b) => b.parentElement.hidden = true);
+  const caja = document.createElement("div"); caja.className = "interruptores"; caja.setAttribute("role", "group"); caja.setAttribute("aria-label", "Cómo se unen los cuartos");
+  caja.innerHTML = `<button type="button" data-union="portales" aria-pressed="${UNION === "portales"}">Portales</button><button type="button" data-union="mundo" aria-pressed="${UNION === "mundo"}">Mundo continuo</button>`;
+  document.getElementById("modos-foto").after(caja);
+  caja.querySelectorAll("[data-union]").forEach((b) => b.addEventListener("click", () => { const q = new URLSearchParams(location.search); q.set("union", b.dataset.union); q.delete("cuarto"); q.delete("desde"); location.search = q.toString(); }));
+  ESCENA.limiteCaminar.profundidad = 60;
+}
+if (mapa3D) { document.getElementById("credito").textContent = MAPA === "xooch"
+    ? "PRUEBA LOCAL. Cenote Xooch' modelado a ojo a partir de las fotos del sitio de Cenotes Santa Bárbara (texturas de roca recortadas de esas fotos). Medidas aproximadas."
+    : "Mapa 100% 3D generado por código: geometría y colisiones exactas. Sonidos provisionales generados en el navegador.";
   document.getElementById("modos-foto").hidden = true; document.querySelectorAll("[data-modelo]").forEach((b) => b.parentElement.hidden = true); }
 
 /* ================= Bucle ================= */
@@ -815,8 +1003,8 @@ function bucle() {
     if (!mover(mov)) destino = null;
     tQuieto = t;
   }
-  toh3d.actualizar(t, dt, caminando ? mov : null, !estado.enSuelo, animar, estado.nadando);
-  if (estiloToh === "3dh") tohHibrido.actualizar(t, dt, caminando ? mov : null, !estado.enSuelo, animar, estado.nadando);
+  toh3d.actualizar(t, dt, caminando ? mov : null, !estado.enSuelo, animar, estado.nadando || estado.flotando);
+  if (estiloToh === "3dh") tohHibrido.actualizar(t, dt, caminando ? mov : null, !estado.enSuelo, animar, estado.nadando || estado.flotando);
   if (estado.nadando && animar) moverBurbujas(dt, t);
   if (estiloToh === "2d") {
     if (!caminando && t - tQuieto > 2.5) ponerTextura("saludo");
@@ -828,6 +1016,7 @@ function bucle() {
   const ahora = dist < 2.2;
   if (ahora !== cerca) { cerca = ahora; avisoAccion.hidden = !cerca; if (cerca) decir("¡Mira, un letrero! Tócalo para leerlo.", 3000); }
   if (sonidoListo && animar) cantarPajaros(t);
+  if (portales.length) revisarPortales(t);
   actualizarCamara();
   letrero.rotation.set(0, Math.atan2(camara.position.x - letrero.position.x, camara.position.z - letrero.position.z), 0);   /* siempre legible */
   renderer.render(escena, camara);
@@ -852,7 +1041,17 @@ if (URL_PARAMS.has("depurar")) setTimeout(() => {
       return { y0: +y0.toFixed(2), maxY: +maxY.toFixed(2), final: +toh.position.y.toFixed(2), enSuelo: estado.enSuelo }; })(),
     pruebaCaminar: (() => { const p0 = toh.position.clone(); let pasos = 0; for (let i = 0; i < 120; i++) { if (mover(new THREE.Vector3(0.04, 0, 0))) pasos++; fisica(1 / 60); }
       const r = { pasos, x: +toh.position.x.toFixed(2), y: +toh.position.y.toFixed(2) }; toh.position.copy(p0); asentarToh(); return r; })(),
-    pruebaRampa: mapa3D ? (() => {   /* baja caminando por el centro de la rampa en espiral */
+    pruebaRuta: mapa3D?.ruta ? (() => {   /* camina la ruta del mapa y anota a dónde llegó */
+      const p0 = toh.position.clone(), r = [];
+      for (const [nombre, meta] of mapa3D.ruta) {
+        let pasos = 0;
+        for (let i = 0; i < 900; i++) { const d = new THREE.Vector3(meta.x - toh.position.x, 0, meta.z - toh.position.z); if (d.length() < 0.15) break;
+          if (!mover(d.normalize().multiplyScalar(0.05))) break; pasos++; fisica(1 / 60); }
+        for (let i = 0; i < 30; i++) fisica(1 / 60);
+        r.push({ nombre, falta: +Math.hypot(meta.x - toh.position.x, meta.z - toh.position.z).toFixed(2), y: +toh.position.y.toFixed(2), flota: !!estado.flotando });
+      }
+      toh.position.copy(p0); estado.flotando = false; asentarToh(); return r; })() : null,
+    pruebaRampa: MAPA === "inventado" ? (() => {   /* baja caminando por el centro de la rampa en espiral */
       const p0 = toh.position.clone(); let atorado = 0;
       toh.position.set(10.5, 0, 0); asentarToh();
       for (let k = 0; k <= 200; k++) {
@@ -862,6 +1061,18 @@ if (URL_PARAMS.has("depurar")) setTimeout(() => {
           if (!mover(d.normalize().multiplyScalar(0.05))) { atorado++; break; } fisica(1 / 60); }
       }
       const r = { final: toh.position.toArray().map((x) => +x.toFixed(2)), atorado }; toh.position.copy(p0); asentarToh(); return r; })() : null,
+    cuartos: ESCENA.cuartos ? { union: UNION, portales: portales.map((p) => [p.a, +p.aro.position.x.toFixed(2), +p.aro.position.z.toFixed(2)]),
+      centros: centrosVoronoi.slice(0, 3).map((c) => [+c.x.toFixed(2), +c.z.toFixed(2)]),
+      recorrido: (() => {   /* camina en línea recta del centro de cada cuarto hacia la puerta que lleva al siguiente */
+        const p0 = toh.position.clone(), r = [];
+        for (const c of (UNION === "mundo" ? ESCENA.cuartos : [ESCENA.cuartos.find((x) => x.id === CUARTO_ACTUAL)])) for (const pu of [...c.puertas, { a: "pared+90", ath: c.puertas[0].ath + 90 }, { a: "pared+180", ath: c.puertas[0].ath + 180 }]) {
+          const base = c.pose.pos, th = THREE.MathUtils.degToRad(pu.ath) + c.pose.giro, dir = dirAth(th);
+          toh.position.set(base.x + dir.x * 0.5, 0.6, base.z + dir.z * 0.5); asentarToh();
+          let pasos = 0; for (let i = 0; i < 400; i++) { if (!mover(dir.clone().multiplyScalar(0.04))) break; pasos++; fisica(1 / 60); }
+          r.push({ de: c.id, a: pu.a, avance: +((toh.position.x - base.x) * dir.x + (toh.position.z - base.z) * dir.z).toFixed(2), y: +toh.position.y.toFixed(2),
+            llega: ESCENA.cuartos.map((o) => o.pose ? +Math.hypot(toh.position.x - o.pose.pos.x, toh.position.z - o.pose.pos.z).toFixed(1) : null) });
+        }
+        toh.position.copy(p0); asentarToh(); return r; })() } : null,
     pruebaMover: (() => { const antes = toh.position.clone(); const ok = mover(new THREE.Vector3(0.3, 0, 0)); const r = { ok }; toh.position.copy(antes); return r; })() }));
 }, 20000);
 </script>

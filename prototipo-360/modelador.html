@@ -41,7 +41,7 @@
   <div class="barra" role="toolbar" aria-label="Herramientas del modelador">
     <h1>Modelador</h1>
     <div class="grupo"><span>Mapa</span>
-      <select id="mapa"><option value="gruta">Gruta</option><option value="hotel" data-local>Hotel (local)</option><option value="pit" data-local>Pit (local)</option></select>
+      <select id="mapa"><option value="gruta">Gruta</option><option value="hotel" data-local>Hotel (local)</option><option value="pit" data-local>Pit (local)</option><option value="habitacion" data-local>Habitación caja (local)</option></select>
       <select id="modelo"><option value="small">Small</option><option value="large">Large</option></select>
     </div>
     <div class="grupo" role="group" aria-label="Seleccionar"><span>Seleccionar</span>
@@ -98,6 +98,8 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 const MAPAS = {
   gruta: { modelos: { small: "assets/escena-prueba.glb", large: "assets/escena-prueba-large.glb" }, panorama: "assets/panorama-prueba.jpg", altura: 1.6 },
   hotel: { modelos: { small: "local/hotel/escena-small.glb", large: "local/hotel/escena-large.glb" }, panorama: "local/hotel/panorama.jpg", altura: 1.6 },
+  habitacion: { modelos: { small: "local/yolocalco/habitacion-caja.glb", large: "local/yolocalco/habitacion-caja.glb" }, panorama: "local/yolocalco/habitacion-relleno.jpg", altura: 1.6,
+    camara: { objetivo: [0, 1.0, -1.5], inc: 0.08, dist: 3 } },   /* cuarto cerrado: la cámara empieza dentro, bajo el techo */
   pit: { modelos: { small: "local/pit/escena-small.glb", large: "local/pit/escena-large.glb" }, panorama: "local/pit/panorama.jpg", altura: 2.0 },
 };
 const P = new URLSearchParams(location.search);
@@ -116,9 +118,10 @@ const lienzo = $("lienzo");
 const renderer = new THREE.WebGLRenderer({ canvas: lienzo, antialias: true });
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.outputColorSpace = THREE.SRGBColorSpace;
 const escena = new THREE.Scene(); escena.background = marca("--marca-verde-profundo");
-escena.add(new THREE.HemisphereLight(0xffffff, 0x445544, 1.8)); const sol = new THREE.DirectionalLight(0xffffff, 1.2); sol.position.set(3, 8, 2); escena.add(sol);
+escena.add(new THREE.HemisphereLight(0xffffff, 0x9aa49a, 1.8)); const sol = new THREE.DirectionalLight(0xffffff, 1.2); sol.position.set(3, 8, 2); escena.add(sol);
 const camara = new THREE.PerspectiveCamera(65, 1, 0.05, 500);
 const orbita = { objetivo: new THREE.Vector3(0, 1.1, -2.5), ang: 0, inc: 0.35, dist: 4.5 };   /* dentro de la escena, mirando al frente */
+if (CFG.camara) { orbita.objetivo.fromArray(CFG.camara.objetivo); orbita.inc = CFG.camara.inc; orbita.dist = CFG.camara.dist; }
 
 let atrPos = new THREE.BufferAttribute(verts, 3);
 const geoCaras = new THREE.BufferGeometry();

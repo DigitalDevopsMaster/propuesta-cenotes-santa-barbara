@@ -44,21 +44,30 @@ def estimar(img: Image.Image, dispositivo: str, nombre: str) -> np.ndarray:
     return pred.cpu().numpy()[:, pad:pad + w].astype(np.float64)
 
 
-def calibrar(inv: np.ndarray, altura: float) -> np.ndarray:
+def calibrar(inv: np.ndarray, altura: float, interior: bool = False, piso=(25, 70), validos=None) -> np.ndarray:
     h, w = inv.shape
     filas = np.arange(h)
     elev = (0.5 - (filas + 0.5) / h) * math.pi  # +90° arriba, -90° abajo
-    sel = (elev < -math.radians(25)) & (elev > -math.radians(70))
+    sel = (elev < -math.radians(piso[0])) & (elev > -math.radians(piso[1]))
+    if validos is not None:
+        sel = sel & validos.all(axis=1)
     d_real = altura / np.sin(-elev[sel])  # distancia al piso por fila
     x = np.repeat((1.0 / d_real)[:, None], w, axis=1).ravel()
     y = inv[sel].ravel()
-    # Dos referencias: el cielo está en el infinito (1/d = 0 -> inversa = t) y el piso fija la escala.
-    # t = valor del cielo: percentil bajo de la franja superior (lo más lejano que ve el modelo).
-    franja_sup = inv[: int(h * 0.12)]
-    t = float(np.percentile(franja_sup, 20))
-    s_cand = (y - t) / x
-    s = float(np.median(s_cand[np.isfinite(s_cand) & (s_cand > 0)]))
-    print(f"calibración: inversa = {s:.4f} * (1/d) + {t:.4f}  (t tomado del cielo)")
+    if interior:
+        # Interiores: no hay cielo. Se ajustan escala y desplazamiento solo con el piso visible.
+        s, t = np.polyfit(x, y, 1)
+        for _ in range(2):
+            res = y - (s * x + t); ok = np.abs(res) < 2.5 * np.median(np.abs(res)) + 1e-9
+            s, t = np.polyfit(x[ok], y[ok], 1)
+        print(f"calibración (interior): inversa = {s:.4f} * (1/d) + {t:.4f}  · {sel.sum()} filas de piso")
+    else:
+        # Dos referencias: el cielo está en el infinito (1/d = 0 -> inversa = t) y el piso fija la escala.
+        franja_sup = inv[: int(h * 0.12)]
+        t = float(np.percentile(franja_sup, 20))
+        s_cand = (y - t) / x
+        s = float(np.median(s_cand[np.isfinite(s_cand) & (s_cand > 0)]))
+        print(f"calibración: inversa = {s:.4f} * (1/d) + {t:.4f}  (t tomado del cielo)")
     with np.errstate(divide="ignore", invalid="ignore"):
         d = s / (inv - t)
     d[~np.isfinite(d) | (d <= 0)] = D_MAX
@@ -87,6 +96,8 @@ def main():
     ap.add_argument("--lejos", type=float, default=35.0, help="a partir de esta distancia va al skybox")
     ap.add_argument("--ancho", type=int, default=2048, help="ancho del mapa de salida")
     ap.add_argument("--modelo", choices=list(MODELOS), default="small", help="small = uso comercial (Apache 2.0); large = solo no comercial")
+    ap.add_argument("--interior", action="store_true", help="sin cielo: calibra solo con el piso; las franjas negras quedan sin datos")
+    ap.add_argument("--piso", default="25,70", help="rango en grados bajo el horizonte que se considera piso para calibrar")
     a = ap.parse_args()
     disp = "cuda" if torch.cuda.is_available() else "cpu"
     print("dispositivo:", disp, torch.cuda.get_device_name(0) if disp == "cuda" else "")
@@ -95,7 +106,9 @@ def main():
     inv = estimar(img, disp, a.modelo)
     if disp == "cuda":
         print(f"VRAM máxima usada: {torch.cuda.max_memory_allocated() / 1e9:.2f} GB")
-    d = calibrar(inv, a.altura)
+    validos = np.asarray(img.convert("L")) > 4 if a.interior else None   # franjas negras = sin imagen
+    d = calibrar(inv, a.altura, a.interior, tuple(float(x) for x in a.piso.split(",")), validos)
+    if validos is not None: d[~validos] = D_MAX                            # sin datos → se trata como lejano
     guardar(d, a.lejos, a.salida)
 
 
